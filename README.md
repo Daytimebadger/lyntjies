@@ -1,0 +1,17 @@
+# Lyntjies
+
+'n Eenvoudige oefenprogram vir kleuters om letters, getalle en prentjies na te trek op 'n iPad of foon. A toddler tracing app (Afrikaans) for letters, numbers and simple pictures.
+
+- Everything runs in the browser. Drawings are scored on the device and nothing is uploaded.
+- Grown-up settings: hold the gear on the home screen for 1.5 seconds. Moeilikheid (Maklik / Normaal / Moeilik) picks both the content and how strict the 1 to 5 stars are:
+  - Maklik: simple letters (C H I L O S T U V X), numbers 0 to 5, basic shapes (circle, square, triangle, cross, wave, heart), lenient scoring.
+  - Normaal: full alphabet, 0 to 10, everyday pictures.
+  - Moeilik: adds short Afrikaans words, numbers to 20 plus 25, 50 and 100, and detailed pictures (butterfly, rocket, snail and more), stricter scoring.
+- Optional recorded audio clips: see [audio/LEESMY.md](audio/LEESMY.md).
+- Works offline after the first visit (service worker).
+
+## iPad
+Open the GitHub Pages link in Safari, tap Share, then **Add to Home Screen**. It opens full screen like an app.
+
+## Editing
+The whole app is `index.html`. Change it and push to `main`; GitHub Pages updates in a minute or two. Bump `CACHE` in `sw.js` after a code change so iPads pick up the new version.
