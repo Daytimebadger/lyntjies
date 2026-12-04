@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </head>
 <body>
 <section id="home" class="scr">
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">0412-1703</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">0412-1714</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -437,6 +437,20 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});
   addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})});
 }
+/* Self-update: the home-screen app on old iPads can keep running an old copy. On every open and every return to the app,
+   compare this build with version.txt on the server; if they differ, drop the stored copy and load the new one. */
+(function(){var V='0412-1714',busy=false;
+function chk(){if(busy||!navigator.onLine&&navigator.onLine!==undefined)return;busy=true;
+  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').replace(/\s/g,'');busy=false;
+    if(!t||t===V)return;var g='';try{g=sessionStorage.getItem('ll-upd')||''}catch(e){}if(g===t)return;try{sessionStorage.setItem('ll-upd',t)}catch(e){}
+    var jobs=[];if(window.caches)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
+    if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));
+    Promise.all(jobs).then(go,go);function go(){location.replace(location.pathname+'?v='+t)}
+  }).catch(function(){busy=false})}
+addEventListener('load',function(){setTimeout(chk,1500)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
+addEventListener('pageshow',function(e){if(e.persisted)chk()});
+})();
 </script>
 </body>
 </html>
