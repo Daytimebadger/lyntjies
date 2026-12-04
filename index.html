@@ -11,8 +11,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Lyntjies</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* VOICE occasion: a toddler's crayon box, bright and friendly, no words needed
    IDEA a sheet of drawing paper on a sky-blue easel, with fat crayons beside it
@@ -198,14 +199,13 @@ function items(cat){
 /* ---------- sound & voice ---------- */
 let AC;
 function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
-function tone(f,t0,dur,type,vol){const a=ac();if(!a||!S.sound)return;try{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}}
-const SFX={pop:()=>tone(700,0,.1),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.4)),star:i=>tone(880*Math.pow(1.26,i),.18*i,.3,'sine',.2),oops:()=>{tone(440,0,.18,'sine');tone(349,.16,.3,'sine')},swish:()=>tone(300,0,.15,'sawtooth',.05)};
-function say(){}
-/* Optional recorded clips: put files in audio/ next to index.html (see README). Missing files fall back to the built-in chimes. */
-const CLIPX=['m4a','mp3'],clipMiss=new Set();let clipNow=null;
-function clip(name,fallback,delay){if(!S.sound){return}const tryExt=i=>{if(i>=CLIPX.length){clipMiss.add(name);fallback&&fallback();return}
-  const a=new Audio('audio/'+name+'.'+CLIPX[i]);a.onerror=()=>tryExt(i+1);a.oncanplaythrough=()=>{a.oncanplaythrough=null;try{clipNow&&clipNow.pause()}catch(e){}clipNow=a;setTimeout(()=>a.play().catch(()=>fallback&&fallback()),(delay||0)*1000)}};
-  if(clipMiss.has(name)){fallback&&fallback();return}tryExt(0)}
+const SFX={pop(){},win(){},star(){},oops(){},swish(){}};
+/* Recorded clips only. audio/clips.json lists the files in audio/; every listed clip is loaded once into memory
+   (and kept offline by sw.js), then played through Web Audio so it starts instantly, even after the auto-check. */
+const CLIPF={},CLIPB={};let clipNow=null;
+function getClip(f){return CLIPB[f]||(CLIPB[f]=fetch('audio/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>{const a=ac();if(!a)return rej();a.decodeAudioData(b,res,rej)})).catch(()=>{delete CLIPB[f];return null}))}
+fetch('audio/clips.json').then(r=>r.ok?r.json():[]).then(l=>{for(const f of l){CLIPF[f.replace(/\.(m4a|mp3)$/i,'')]=f;getClip(f)}}).catch(()=>{});
+function clip(name,_,delay){const f=CLIPF[name];if(!S.sound||!f)return;getClip(f).then(buf=>{const a=ac();if(!buf||!a||!S.sound)return;try{clipNow&&clipNow.stop()}catch(e){}const src=a.createBufferSource();src.buffer=buf;src.connect(a.destination);src.start(a.currentTime+(delay||0));clipNow=src})}
 const clipName=it=>it.glyph!=null?(/^[A-Za-z]$/.test(it.glyph)?'letter-'+it.glyph.toUpperCase():/^\d+$/.test(it.glyph)?'getal-'+it.glyph:'woord-'+it.glyph.toLowerCase()):'prent-'+it.name.replace(/ /g,'-');
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 
@@ -328,7 +328,7 @@ function check(auto){if(locked||!strokes.length)return;const r=score();
   fb.hidden=false;
   fb.querySelector('.re').onclick=()=>{SFX.swish();start(idx)};
   const g=fb.querySelector('.go');if(g)g.onclick=()=>{SFX.swish();start(idx+1)};
-  if(st){for(let k=0;k<st;k++)SFX.star(k+1);clip('sterre-'+st,SFX.win,st*.15);if(st>=3)confetti(st-1)}else clip('probeer-weer',SFX.oops)}
+  if(st){for(let k=0;k<st;k++)SFX.star(k+1);clip('sterre-'+st,null,.25);if(st>=3)confetti(st-1)}else clip('probeer-weer',SFX.oops)}
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const w=paper.clientWidth,h=paper.clientHeight,P=[];
   for(let i=0;i<40*n;i++)P.push({x:w/2,y:h*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,c:TCOL[i%6],r:Math.random()*6+4,a:Math.random()*6});
   const t0=performance.now();(function f(t){fX.clearRect(0,0,w,h);for(const p of P){p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;fX.fillStyle=p.c;fX.save();fX.translate(p.x,p.y);fX.rotate(p.a);fX.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);fX.restore()}
@@ -339,7 +339,7 @@ let holdT=0,holdS=0;const gear=$('#gear');
 const stopHold=()=>{cancelAnimationFrame(holdT);gear.style.setProperty('--p',0)};
 gear.addEventListener('pointerdown',e=>{e.preventDefault();holdS=performance.now();(function f(t){const p=Math.min(1,(t-holdS)/1500);gear.style.setProperty('--p',p);if(p>=1){stopHold();openPar()}else holdT=requestAnimationFrame(f)})(holdS)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>gear.addEventListener(ev,stopHold));
-const OPTS=[['level','Moeilikheid',[['easy','Maklik'],['normal','Normaal'],['hard','Moeilik']]],['mode','Tekenmodus',[['trace','Natrek'],['copy','Kopieer']]],['case','Letters',[['upper','ABC'],['lower','abc']]],['auto','Kyk self na',[[true,'Aan'],[false,'Af']]],['sound','Klanke',[[true,'Aan'],[false,'Af']]]];
+const OPTS=[['sound','Klank',[[true,'Aan'],[false,'Stil']]],['level','Moeilikheid',[['easy','Maklik'],['normal','Normaal'],['hard','Moeilik']]],['mode','Tekenmodus',[['trace','Natrek'],['copy','Kopieer']]],['case','Letters',[['upper','ABC'],['lower','abc']]],['auto','Kyk self na',[[true,'Aan'],[false,'Af']]]];
 function openPar(){$('#opts').innerHTML=OPTS.map(([k,l,vs])=>`<div class="opt"><b>${l}</b><div class="seg">${vs.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`).join('')+
   `<p style="margin-top:10px">Natrek wys 'n dowwe gidsvorm om oor te teken. Kopieer wys 'n klein voorbeeld in die hoek en kyk of die kind die regte vorm enige plek op die blad geteken het. Moeilikheid kies wat geteken word en hoe streng die sterre is. Maklik: eenvoudige letters, getalle 0 tot 5 en basiese vorms (sirkel, vierkant, driehoek). Normaal: die hele alfabet, 0 tot 10 en gewone prentjies. Moeilik: ook kort woordjies, getalle tot 100 en ingewikkelde prentjies, met strenger punte. Hoofletters of kleinletters kan ook op die letterskerm gekies word.</p>`;
   $('#opts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;S[k]=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;save();openPar()});

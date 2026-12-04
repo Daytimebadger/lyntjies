@@ -1,6 +1,8 @@
 # Klankgrepies / Audio clips
 
-Drop short `.m4a` (iPhone Voice Memos) or `.mp3` files in this folder and the app plays them. Any clip that's missing falls back to the built-in chimes, so add as few or as many as you like.
+Drop short `.m4a` (iPhone Voice Memos) or `.mp3` files in this folder and the app plays them. There are no built-in sounds: only the clips in this folder play, and the app is silent where a clip is missing. Grown-ups can mute everything under the gear (Klank → Stil).
+
+Clips are stored on the iPad at the first visit, so they play instantly and work offline. `clips.json` lists the clips; a GitHub Action updates it automatically whenever a clip is added here, so you never need to edit it.
 
 ## After drawing (in this folder)
 | File | When it plays |
@@ -20,4 +22,4 @@ Also plays when the child taps the top bar.
 
 Words in Moeilik: ma, pa, ek, ja, nee, kat, son, bal, vis, hond, boom, huis, maan, sop.
 
-Upload on github.com: open this folder, **Add file → Upload files**, drag the clips in, **Commit changes**. The app picks them up within a few minutes.
+Upload on github.com: open this folder, **Add file → Upload files**, drag the clips in, **Commit changes**. The app picks them up the next time it's opened after a few minutes (sometimes it takes two launches).

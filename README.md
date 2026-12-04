@@ -8,10 +8,10 @@
   - Normaal: full alphabet, 0 to 10, everyday pictures.
   - Moeilik: adds short Afrikaans words, numbers to 20 plus 25, 50 and 100, and detailed pictures (butterfly, rocket, snail and more), stricter scoring.
 - Optional recorded audio clips: see [audio/LEESMY.md](audio/LEESMY.md).
-- Works offline after the first visit (service worker).
+- Works offline after the first visit: the page, fonts and clips are stored on the device by `sw.js` and served from there, so a bad network doesn't slow it down. Updates download in the background and show from the next launch.
 
 ## iPad
 Open the GitHub Pages link in Safari, tap Share, then **Add to Home Screen**. It opens full screen like an app.
 
 ## Editing
-The whole app is `index.html`. Change it and push to `main`; GitHub Pages updates in a minute or two. Bump `CACHE` in `sw.js` after a code change so iPads pick up the new version.
+The whole app is `index.html`. Change it and push to `main`; GitHub Pages updates in a minute or two. Updates reach iPads on the next launch after they've downloaded in the background.
