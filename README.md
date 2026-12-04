@@ -8,6 +8,7 @@
   - Normaal: full alphabet, 0 to 10, everyday pictures.
   - Moeilik: adds short Afrikaans words, numbers to 20 plus 25, 50 and 100, and detailed pictures (butterfly, rocket, snail and more), stricter scoring.
 - Herhaal-skryf (repeat writing, under the gear): three handwriting rows with one faint example at the start of the first row. The child writes it as many times as fits and taps the tick; each attempt gets a green, yellow or red dot and the stars are the average (fewer than 3 attempts lowers the score). Auto-check is off in this mode.
+- Confetti only for full stars. Streak: full stars 10 times in a row (across items, kept between launches) shows bigger confetti and fireworks and plays `audio/reeks`; ten small dots on the score card show progress, and anything less than full stars resets it.
 - Optional recorded audio clips: see [audio/LEESMY.md](audio/LEESMY.md).
 - Works offline after the first visit: the page, fonts and clips are stored on the device by `sw.js` and served from there, so a bad network doesn't slow it down. Updates download in the background and show from the next launch.
 
