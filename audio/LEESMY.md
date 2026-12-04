@@ -7,7 +7,7 @@ Clips are stored on the iPad at the first visit, so they play instantly and work
 ## After drawing (in this folder)
 | File | When it plays |
 |---|---|
-| `sterre-1.m4a` … `sterre-5.m4a` | After 1 to 5 stars, e.g. "Mooi so!" or "Fantasties!" |
+| `sterre-1.m4a` … `sterre-5.m4a` | After 1 to 5 stars, e.g. "Mooi so!" or "Fantasties!". `sterre-5` also plays for full marks on Maklik (which scores out of 3). |
 | `probeer-weer.m4a` | After 0 stars, e.g. "Probeer weer!" |
 
 ## When a letter, number or picture opens (in `audio/items/`)

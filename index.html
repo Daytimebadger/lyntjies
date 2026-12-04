@@ -145,7 +145,6 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 const $=s=>document.querySelector(s);
 const STAR=(on)=>`<svg viewBox="0 0 24 24" class="${on?'f':''}"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z" fill="${on?'#ffc21a':'#e6edf5'}" stroke="${on?'#e59b00':'#cfd9e6'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 const LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-const WORDS={A:'🍎',B:'⚽',D:'🐬',E:'🦆',F:'🚲',G:'🦒',H:'🐶',I:'🦑',J:'🧥',K:'🐱',L:'🦁',M:'🌙',N:'👃',O:'🐘',P:'🐴',R:'🌈',S:'☀️',T:'🚂',U:'🦉',V:'🐟',W:'🐳',Y:'🍦'};
 const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
 const C=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
 const AFN={"sun": "son", "house": "huis", "heart": "hart", "star": "ster", "ball": "bal", "smiley face": "glimlag", "tree": "boom", "flower": "blom", "fish": "vis", "cat": "kat", "car": "motor", "moon": "maan", "balloon": "ballon", "boat": "boot", "cloud": "wolk", "circle": "sirkel", "square": "vierkant", "triangle": "driehoek", "cross": "kruis", "wave": "golf", "butterfly": "skoenlapper", "rocket": "vuurpyl", "snail": "slak", "umbrella": "sambreel", "chimney house": "huis met skoorsteen"};document.documentElement.lang='af';
@@ -180,16 +179,16 @@ const picSvg=(p,col)=>`<svg class="pic" viewBox="0 0 100 100"><path d="${p.d}" f
 
 let S={case:'upper',mode:'trace',level:'normal',sound:true,voice:true,auto:true};
 let STARS={};
-try{Object.assign(S,JSON.parse(localStorage.getItem('ll-set')||'{}'));STARS=JSON.parse(localStorage.getItem('ll-stars5')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('ll-set',JSON.stringify(S));localStorage.setItem('ll-stars5',JSON.stringify(STARS))}catch(e){}};
-const LEVEL={easy:{slack:3.5,th:[.15,.3,.45,.58,.7]},normal:{slack:2.5,th:[.25,.4,.55,.67,.8]},hard:{slack:1.8,th:[.35,.5,.63,.75,.86]}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('ll-set')||'{}'));STARS=JSON.parse(localStorage.getItem('ll-stars-v3')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('ll-set',JSON.stringify(S));localStorage.setItem('ll-stars-v3',JSON.stringify(STARS))}catch(e){}};
+const LEVEL={easy:{tol:{a:2.5,b:9},th:[.25,.45,.7]},normal:{tol:{a:1.5,b:5.5},th:[.22,.38,.55,.72,.88]},hard:{tol:{a:1,b:4.5},th:[.28,.45,.6,.75,.9]}};
 function lvl(){return LEVEL[S.level]||LEVEL.normal}
 const TCOL=['#ff4f5e','#2fc764','#2f7bff','#9b5de5','#ff8a2b','#ffb000'];
 
 const EASYL='CHILOSTUVX'.split(''),WORDSAF=['ma','pa','ek','ja','nee','kat','son','bal','vis','hond','boom','huis','maan','sop'];
 function items(cat){
   const lv=S.level==='easy'?'e':S.level==='hard'?'h':'n',cs=t=>S.case==='upper'?t.toUpperCase():t.toLowerCase();
-  if(cat==='abc'){const ls=(lv==='e'?EASYL:LET).map((L,i)=>{const g=cs(L);return{key:'g:'+g,glyph:g,col:TCOL[i%6],em:WORDS[L]||'',say:L}});
+  if(cat==='abc'){const ls=(lv==='e'?EASYL:LET).map((L,i)=>{const g=cs(L);return{key:'g:'+g,glyph:g,col:TCOL[i%6],say:L}});
     return lv==='h'?ls.concat(WORDSAF.map((w,i)=>({key:'g:'+cs(w),glyph:cs(w),col:TCOL[(i+2)%6],say:w}))):ls}
   if(cat==='123'){const ns=lv==='e'?[0,1,2,3,4,5]:lv==='n'?[...Array(11).keys()]:[...Array(21).keys()].concat([25,50,100]);
     return ns.map(n=>({key:'g:'+n,glyph:String(n),col:TCOL[n%6],n:n<=10?n:undefined,say:NUMW[n]||String(n)}))}
@@ -241,14 +240,18 @@ function dt(m){const D=new Float32Array(N*N);for(let i=0;i<N*N;i++)D[i]=m[i]?0:1
   for(let y=N-1;y>=0;y--)for(let x=N-1;x>=0;x--){const i=y*N+x;let v=D[i];if(x<N-1)v=Math.min(v,D[i+1]+3);if(y<N-1){v=Math.min(v,D[i+N]+3);if(x<N-1)v=Math.min(v,D[i+N+1]+4);if(x>0)v=Math.min(v,D[i+N-1]+4)}D[i]=v}
   for(let i=0;i<N*N;i++)D[i]/=3;return D}
 const inv=m=>m.map(v=>1-v);
-function cmp(T,I,slack){let nT=0,nI=0;for(let i=0;i<N*N;i++){nT+=T[i];nI+=I[i]}
-  if(!nT||!nI)return{s:0,cov:0,prec:0,nI};
-  const dT=dt(T),dI=dt(I),iT=dt(inv(T)),iI=dt(inv(I));let hT=0,hI=0;
-  const iv=[];for(let i=0;i<N*N;i++){if(T[i]&&iT[i]>hT)hT=iT[i];if(I[i])iv.push(iI[i])}
-  iv.sort((a,b)=>a-b);hT=Math.min(hT,5);hI=Math.min(3,Math.max(1,iv[iv.length>>1]*2));
-  const ct=Math.max(0,hT-hI)+slack,pt=Math.max(0,hI-hT)+slack;
-  let c=0,p=0;for(let i=0;i<N*N;i++){if(T[i]&&dI[i]<=ct)c++;if(I[i]&&dT[i]<=pt)p++}
-  const cov=c/nT,prec=p/nI;return{s:cov*prec*Math.min(1,2*nT/nI),cov,prec,nI,nT}}
+function thin(src){const m=Uint8Array.from(src),P=(i,dx,dy)=>m[i+dy*N+dx];let ch=true;for(let x=0;x<N;x++){m[x]=m[(N-1)*N+x]=0}for(let y=0;y<N;y++){m[y*N]=m[y*N+N-1]=0}
+  while(ch){ch=false;for(const st of [0,1]){const del=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;if(!m[i])continue;
+    const p2=P(i,0,-1),p3=P(i,1,-1),p4=P(i,1,0),p5=P(i,1,1),p6=P(i,0,1),p7=P(i,-1,1),p8=P(i,-1,0),p9=P(i,-1,-1),B=p2+p3+p4+p5+p6+p7+p8+p9;if(B<2||B>6)continue;
+    const q=[p2,p3,p4,p5,p6,p7,p8,p9,p2];let A=0;for(let k=0;k<8;k++)if(!q[k]&&q[k+1])A++;if(A!==1)continue;
+    if(st?(p2*p4*p8||p2*p6*p8):(p2*p4*p6||p4*p6*p8))continue;del.push(i)}for(const i of del)m[i]=0;if(del.length)ch=true}}return m}
+/* Score = how much of the shape's centre line the child went over (cov) x how much of the child's line sat on the shape (prec),
+   with partial credit that fades from full at distance a to none at distance b (in 64-grid pixels), and a penalty for far too much ink. */
+function cmp(T,I,tol){const Ts=thin(T),Is=thin(I);let nT=0,nI=0;for(let i=0;i<N*N;i++){nT+=Ts[i];nI+=Is[i]}
+  if(nT<3||nI<3)return{s:0,cov:0,prec:0,nI};
+  const dT=dt(Ts),dI=dt(Is),f=d=>d<=tol.a?1:d>=tol.b?0:1-(d-tol.a)/(tol.b-tol.a);let c=0,p=0;
+  for(let i=0;i<N*N;i++){if(Ts[i])c+=f(dI[i]);if(Is[i])p+=f(dT[i])}
+  const cov=c/nT,prec=p/nI,over=Math.min(1,1.6*nT/nI);return{s:Math.pow(cov,1.5)*prec*over,cov,prec,nI,nT}}
 function normMask(m){let x0=N,y0=N,x1=-1,y1=-1;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(m[y*N+x]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return m;const bw=x1-x0+1,bh=y1-y0+1,sc=.86*N/Math.max(bw,bh),ox=(N-bw*sc)/2,oy=(N-bh*sc)/2,o=new Uint8Array(N*N);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const sx=Math.floor(x0+(x-ox)/sc),sy=Math.floor(y0+(y-oy)/sc);if(sx>=x0&&sx<=x1&&sy>=y0&&sy<=y1&&m[sy*N+sx])o[y*N+x]=1}return o}
@@ -259,13 +262,13 @@ function score(){
   const L=lvl();
   if(S.mode==='trace'){
     const I=rasterInk(p=>[N*IN+p[0]*N*(1-2*IN),N*IN+p[1]*N*(1-2*IN)],BRUSH*N*(1-2*IN));
-    return cmp(tmask(cur),I,L.slack);
+    return cmp(tmask(cur),I,L.tol);
   }
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of strokes)for(const[u,v]of s.pts){x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}
   const ext=Math.max(x1-x0,y1-y0,.05),sc=.7*N/ext,ox=(N-(x1-x0)*sc)/2,oy=(N-(y1-y0)*sc)/2;
   const I=normMask(rasterInk(p=>[ox+(p[0]-x0)*sc,oy+(p[1]-y0)*sc],Math.min(6,Math.max(2.5,BRUSH*sc*.8))));
-  const r=cmp(nmask(cur),I,L.slack);r.s=Math.min(1,r.s+.04);
-  let best=null;for(const it of list){if(it===cur)continue;const o=cmp(nmask(it),I,L.slack);if(!best||o.s>best.s)best={s:o.s,it}}
+  const r=cmp(nmask(cur),I,L.tol);r.s=Math.min(1,r.s+.04);
+  let best=null;for(const it of list){if(it===cur)continue;const o=cmp(nmask(it),I,L.tol);if(!best||o.s>best.s)best={s:o.s,it}}
   if(best&&best.s>r.s+.1&&r.s<.72)r.like=best.it;
   return r;
 }
@@ -277,13 +280,13 @@ function show(id){for(const s of ['home','pick','play'])$('#'+s).hidden=s!==id;i
 $('#catpic').innerHTML=picSvg(PICS[0],'#fff').replace('stroke-width="8"','stroke-width="9"');
 document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{ac();SFX.pop();cat=b.dataset.cat;openGrid()});
 function openGrid(){list=items(cat);const g=$('#grid');$('#caseT').hidden=cat!=='abc';document.querySelectorAll('#caseT button').forEach(b=>b.classList.toggle('on',b.dataset.c===S.case));
-  g.innerHTML=list.map((it,i)=>{const st=STARS[it.key]||0;return`<button class="tile" data-i="${i}" aria-label="${it.name||it.glyph}">${it.glyph!=null?`<span style="color:${it.col}${it.glyph.length>2?';font-size:.55em':it.glyph.length>1?';font-size:.8em':''}">${it.glyph}</span>`:picSvg(it)}<span class="st">${[0,1,2,3,4].map(k=>STAR(k<st)).join('')}</span></button>`}).join('');
+  g.innerHTML=list.map((it,i)=>{const st=STARS[S.level+':'+it.key]||0;return`<button class="tile" data-i="${i}" aria-label="${it.name||it.glyph}">${it.glyph!=null?`<span style="color:${it.col}${it.glyph.length>2?';font-size:.55em':it.glyph.length>1?';font-size:.8em':''}">${it.glyph}</span>`:picSvg(it)}<span class="st">${[...Array(lvl().th.length).keys()].map(k=>STAR(k<st)).join('')}</span></button>`}).join('');
   g.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{SFX.pop();start(+t.dataset.i)});show('pick')}
 document.querySelectorAll('#caseT button').forEach(b=>b.onclick=()=>{SFX.pop();S.case=b.dataset.c;save();openGrid()});
 document.querySelector('#pick .back').onclick=()=>{SFX.pop();show('home')};
 $('#toGrid').onclick=()=>{SFX.pop();openGrid()};
 function start(i){idx=(i+list.length)%list.length;cur=list[idx];strokes=[];locked=false;$('#fb').hidden=true;clearTimeout(autoT);
-  $('#chip').innerHTML=(cur.glyph!=null?`<span style="color:${cur.col}">${cur.glyph}</span>`:picSvg(cur))+(cur.em?`<span class="em">${cur.em}</span>`:'')+(cur.n?`<span class="dots">${'<i></i>'.repeat(cur.n)}</span>`:'');
+  $('#chip').innerHTML=(cur.glyph!=null?`<span style="color:${cur.col}">${cur.glyph}</span>`:picSvg(cur))+(cur.n?`<span class="dots">${'<i></i>'.repeat(cur.n)}</span>`:'');
   show('play');clip('items/'+clipName(cur))}
 function prompt(){}
 
@@ -311,7 +314,7 @@ iC.addEventListener('pointerdown',e=>{if(locked)return;e.preventDefault();ac();t
   const s={c:CRAYONS[color],pts:[uv(e)]};strokes.push(s);active[e.pointerId]=s;iX.lineCap=iX.lineJoin='round';iX.lineWidth=BRUSH*box.s;seg(s,0)});
 iC.addEventListener('pointermove',e=>{const s=active[e.pointerId];if(!s)return;e.preventDefault();
   for(const ev of (e.getCoalescedEvents?e.getCoalescedEvents():[e])||[e]){s.pts.push(uv(ev));seg(s,s.pts.length-1)}});
-const up=e=>{if(!active[e.pointerId])return;delete active[e.pointerId];if(!Object.keys(active).length&&S.auto){clearTimeout(autoT);autoT=setTimeout(()=>check(true),2300)}};
+const up=e=>{if(!active[e.pointerId])return;delete active[e.pointerId];if(!Object.keys(active).length&&S.auto){clearTimeout(autoT);autoT=setTimeout(()=>check(true),2800)}};
 iC.addEventListener('pointerup',up);iC.addEventListener('pointercancel',up);
 paper.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -319,16 +322,16 @@ new ResizeObserver(layout).observe(paper);
 
 /* ---------- scoring feedback ---------- */
 function check(auto){if(locked||!strokes.length)return;const r=score();
-  if(auto&&(S.mode==='trace'?r.cov<.55:r.nI<12))return;
+  if(auto===true&&(S.mode==='trace'?r.cov<.35:r.nI<12)){autoT=setTimeout(()=>check('late'),3500);return}
   const th=lvl().th;let st=r.like?0:th.filter(t=>r.s>=t).length;
-  locked=true;if(st>(STARS[cur.key]||0)){STARS[cur.key]=st;save()}
+  locked=true;const sk=S.level+':'+cur.key;if(st>(STARS[sk]||0)){STARS[sk]=st;save()}
   const fb=$('#fb');
-  fb.innerHTML=`<div class="card">${r.like?`<div class="like wob">${r.like.glyph!=null?`<span style="color:${r.like.col}">${r.like.glyph}</span>`:picSvg(r.like)}<span style="font-size:40px">🤔</span></div>`:`<div class="bigst ${st?'':'wob'}">${[0,1,2,3,4].map(k=>STAR(k<st)).join('')}</div>`}
+  fb.innerHTML=`<div class="card">${r.like?`<div class="like wob">${r.like.glyph!=null?`<span style="color:${r.like.col}">${r.like.glyph}</span>`:picSvg(r.like)}<span style="font:700 56px/1 Fredoka,sans-serif;color:#9fb3d1">?</span></div>`:`<div class="bigst ${st?'':'wob'}">${[...Array(lvl().th.length).keys()].map(k=>STAR(k<st)).join('')}</div>`}
     <div class="row"><button class="btn re ${st?'':'pulse'}" aria-label="Probeer weer"><svg viewBox="0 0 24 24" fill="none" stroke="#17324d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>${st?`<button class="btn go pulse" aria-label="Volgende"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>`:''}</div></div>`;
   fb.hidden=false;
   fb.querySelector('.re').onclick=()=>{SFX.swish();start(idx)};
   const g=fb.querySelector('.go');if(g)g.onclick=()=>{SFX.swish();start(idx+1)};
-  if(st){for(let k=0;k<st;k++)SFX.star(k+1);clip('sterre-'+st,null,.25);if(st>=3)confetti(st-1)}else clip('probeer-weer',SFX.oops)}
+  if(st){for(let k=0;k<st;k++)SFX.star(k+1);clip('sterre-'+(st===th.length?5:st),null,.25);if(st>=th.length-1)confetti(st)}else clip('probeer-weer',SFX.oops)}
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const w=paper.clientWidth,h=paper.clientHeight,P=[];
   for(let i=0;i<40*n;i++)P.push({x:w/2,y:h*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,c:TCOL[i%6],r:Math.random()*6+4,a:Math.random()*6});
   const t0=performance.now();(function f(t){fX.clearRect(0,0,w,h);for(const p of P){p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;fX.fillStyle=p.c;fX.save();fX.translate(p.x,p.y);fX.rotate(p.a);fX.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);fX.restore()}
@@ -348,7 +351,7 @@ $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){STARS={};save();b.t
 $('#pdone').onclick=()=>{$('#par').hidden=true;$('#reset').removeAttribute('data-c')};
 
 if(document.fonts&&document.fonts.load){document.fonts.load(FONT(100),'Aa1').then(()=>{mcache={};ncache={};layout()}).catch(()=>{})}
-window.__ll={S,items,PICS,score:()=>score(),setStrokes:s=>{strokes=s;drawInk()},start,tmask,cmp,N,get cur(){return cur},get box(){return box},setList:c=>{cat=c;list=items(c)}};
+window.__ll={drawShape,S,items,PICS,score:()=>score(),setStrokes:s=>{strokes=s;drawInk()},start,tmask,cmp,N,get cur(){return cur},get box(){return box},setList:c=>{cat=c;list=items(c)}};
 }
 </script>
 

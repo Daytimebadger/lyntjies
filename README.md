@@ -3,7 +3,7 @@
 'n Eenvoudige oefenprogram vir kleuters om letters, getalle en prentjies na te trek op 'n iPad of foon. A toddler tracing app (Afrikaans) for letters, numbers and simple pictures.
 
 - Everything runs in the browser. Drawings are scored on the device and nothing is uploaded.
-- Grown-up settings: hold the gear on the home screen for 1.5 seconds. Moeilikheid (Maklik / Normaal / Moeilik) picks both the content and how strict the 1 to 5 stars are:
+- Grown-up settings: hold the gear on the home screen for 1.5 seconds. Moeilikheid (Maklik / Normaal / Moeilik) picks both the content and how strict the stars are (Maklik scores out of 3 stars, Normaal and Moeilik out of 5):
   - Maklik: simple letters (C H I L O S T U V X), numbers 0 to 5, basic shapes (circle, square, triangle, cross, wave, heart), lenient scoring.
   - Normaal: full alphabet, 0 to 10, everyday pictures.
   - Moeilik: adds short Afrikaans words, numbers to 20 plus 25, 50 and 100, and detailed pictures (butterfly, rocket, snail and more), stricter scoring.
