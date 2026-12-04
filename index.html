@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .scr{padding:16px;position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) max(3vw,16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(3vw,16px,env(safe-area-inset-left,0px));gap:10px}
 .btn{width:64px;width:clamp(48px,7vw,64px);height:64px;height:clamp(48px,7vw,64px);border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(23,50,77,.18);flex:none;transition:transform .1s}
 .btn:active,.tile:active,.cat:active{transform:translateY(3px) scale(.97)}
-.btn svg{width:58%;height:58%}
+.btn{padding:0;text-align:center}.btn svg{display:block;margin:auto;width:58%;height:58%}
 /* home */
 #home{align-items:center;justify-content:center}
 #home h1{font:700 72px/1 Fredoka,sans-serif;font:700 clamp(40px,8vw,72px)/1 Fredoka,sans-serif;color:#fff;margin:0;letter-spacing:-.02em;text-shadow:0 4px 0 rgba(23,50,77,.2)}
@@ -316,7 +316,7 @@ function layout(){if($('#play').hidden||!cur)return;const w=paper.clientWidth,h=
 function drawGuide(){const w=paper.clientWidth,h=paper.clientHeight;gX.clearRect(0,0,w,h);
   if(S.mode==='trace')drawShape(gX,cur,box.x,box.y,box.s,'guide');
   else{const m=Math.min(w,h)*.26;gX.fillStyle='#f3f7fc';gX.beginPath();gX.roundRect?gX.roundRect(10,10,m,m,18):gX.rect(10,10,m,m);gX.fill();drawShape(gX,cur,10,10,m,'show')}}
-const colOf=(s,i)=>s.c==='rainbow'?`hsl(${(i*7)%360} 90% 55%)`:s.c;
+const colOf=(s,i)=>s.c==='rainbow'?`hsl(${(i*7)%360},90%,55%)`:s.c;
 function seg(s,i){const a=s.pts[Math.max(0,i-1)],b=s.pts[i];iX.strokeStyle=colOf(s,i);iX.beginPath();iX.moveTo(box.x+a[0]*box.s,box.y+a[1]*box.s);iX.lineTo(box.x+b[0]*box.s+(i?0:.1),box.y+b[1]*box.s);iX.stroke()}
 function drawInk(){iX.clearRect(0,0,iC.width,iC.height);iX.lineCap=iX.lineJoin='round';iX.lineWidth=BRUSH*box.s;for(const s of strokes)for(let i=0;i<s.pts.length;i++)seg(s,i)}
 const uv=e=>{const r=iC.getBoundingClientRect();return[(e.clientX-r.left-box.x)/box.s,(e.clientY-r.top-box.y)/box.s]};
@@ -327,7 +327,7 @@ iC.addEventListener('pointermove',e=>{const s=active[e.pointerId];if(!s)return;e
 const up=e=>{if(!active[e.pointerId])return;delete active[e.pointerId];if(!Object.keys(active).length&&S.auto){clearTimeout(autoT);autoT=setTimeout(()=>check(true),2800)}};
 iC.addEventListener('pointerup',up);iC.addEventListener('pointercancel',up);
 if(!window.PointerEvent){/* older iPads: same drawing via touch events */
-  const each=(e,fn)=>{for(const t of e.changedTouches)fn({pointerId:t.identifier,clientX:t.clientX,clientY:t.clientY,preventDefault(){}})};
+  const each=(e,fn)=>{for(let k=0;k<e.changedTouches.length;k++){const t=e.changedTouches[k];fn({pointerId:t.identifier,clientX:t.clientX,clientY:t.clientY,preventDefault(){}})}};
   iC.addEventListener('touchstart',e=>{e.preventDefault();each(e,ev=>{if(locked)return;ac();clearTimeout(autoT);const s={c:CRAYONS[color],pts:[uv(ev)]};strokes.push(s);active[ev.pointerId]=s;iX.lineCap=iX.lineJoin='round';iX.lineWidth=BRUSH*box.s;seg(s,0)})},{passive:false});
   iC.addEventListener('touchmove',e=>{e.preventDefault();each(e,ev=>{const s=active[ev.pointerId];if(s){s.pts.push(uv(ev));seg(s,s.pts.length-1)}})},{passive:false});
   iC.addEventListener('touchend',e=>{e.preventDefault();each(e,up)},{passive:false});iC.addEventListener('touchcancel',e=>each(e,up));
