@@ -3,7 +3,7 @@
 //   no signal, open the copy stored on the device. So a good network always gets the newest app, a bad one still opens fast.
 // - Fonts, icons and recorded clips: served from the device straight away, refreshed in the background.
 // Every network fetch skips the browser's HTTP cache, so updates are never held back by it.
-const CACHE='lyntjies-v3';
+const CACHE='lyntjies-v4';
 const CORE=['./','index.html','manifest.webmanifest','icon-512.png','apple-touch-icon.png','fonts/fonts.css','fonts/andika-700.woff2','fonts/fredoka.woff2','audio/clips.json'];
 const fresh=u=>fetch(u,{cache:'no-store'});
 self.addEventListener('install',e=>{e.waitUntil((async()=>{

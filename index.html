@@ -94,10 +94,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #par .hd{display:flex;align-items:center;justify-content:space-between}#par .hd .done{width:auto;margin:0 0 0 12px;padding:10px 18px}
 #par h2{margin:0 0 4px;font:700 24px/1.1 Fredoka,sans-serif}
 #par p{margin:0 0 14px;color:#4a6177;font-size:14px}
-.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #e6edf5}
-.opt b{font-weight:600;font-size:15px}
-.seg{display:flex;background:#eef3f9;border-radius:12px;padding:3px;flex:none}
-.seg button{padding:8px 12px;border-radius:9px;font:600 14px system-ui,sans-serif;background:none}
+.opt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #e6edf5}
+.opt b{font-weight:600;font-size:15px;margin-right:12px}
+.seg{display:flex;background:#eef3f9;border-radius:12px;padding:3px;flex:none;margin:3px 0 3px auto}
+.seg button{padding:8px 10px;border-radius:9px;font:600 14px system-ui,sans-serif;background:none}
 .seg button.on{background:var(--blu);color:#fff}
 #par .done{margin-top:14px;width:100%;padding:13px;border-radius:14px;background:var(--grn);color:#fff;font:700 17px Fredoka,sans-serif}
 #par .reset{background:none;color:#c0392b;font:600 14px system-ui,sans-serif;padding:8px 0}
@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </head>
 <body>
 <section id="home" class="scr">
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">0412-1654</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">0412-1703</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -196,7 +196,7 @@ const PICS=[
 ].map(([name,col,d,lv])=>({key:'p:'+name,name:AFN[name],col,d,lv,say:name,P:new Path2D(d)}));
 const picSvg=(p,col)=>`<svg class="pic" viewBox="0 0 100 100"><path d="${p.d}" fill="none" stroke="${col||p.col}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-let S={rep:false,case:'upper',mode:'trace',level:'normal',sound:true,voice:true,auto:true};
+let S={rep:false,case:'upper',mode:'trace',level:'normal',sound:true,voice:true,auto:true,music:'vivaldi'};
 let STARS={};
 let STREAK=0;try{STREAK=+localStorage.getItem('ll-streak')||0}catch(e){}
 try{Object.assign(S,JSON.parse(localStorage.getItem('ll-set')||'{}'));STARS=JSON.parse(localStorage.getItem('ll-stars-v3')||'{}')}catch(e){}
@@ -223,7 +223,11 @@ const SFX={pop(){},win(){},star(){},oops(){},swish(){}};
    (and kept offline by sw.js), then played through Web Audio so it starts instantly, even after the auto-check. */
 const CLIPF={},CLIPB={};let clipNow=null;
 function getClip(f){return CLIPB[f]||(CLIPB[f]=fetch('audio/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>{const a=ac();if(!a)return rej();a.decodeAudioData(b,res,rej)})).catch(()=>{delete CLIPB[f];return null}))}
-fetch('audio/clips.json').then(r=>r.ok?r.json():[]).then(l=>{for(const f of l){CLIPF[f.replace(/\.(m4a|mp3)$/i,'')]=f;getClip(f)}}).catch(()=>{});
+fetch('audio/clips.json').then(r=>r.ok?r.json():[]).then(l=>{for(const f of l){CLIPF[f.replace(/\.(m4a|mp3)$/i,'')]=f;if(f.indexOf('streak/')!==0)getClip(f)}pickStreak()}).catch(()=>{});
+/* Streak music: audio/streak/<category>-N. Only the next clip is decoded ahead of time, so the old iPad doesn't hold all 20 in memory. */
+let NEXTSTREAK=null;
+function pickStreak(){const old=NEXTSTREAK;if(old&&old.indexOf('streak/'+S.music+'-')!==0)delete CLIPB[CLIPF[old]];const k=Object.keys(CLIPF).filter(n=>n.indexOf('streak/'+S.music+'-')===0);const c=k.length>1?k.filter(n=>n!==NEXTSTREAK):k;NEXTSTREAK=c.length?c[Math.random()*c.length|0]:null;if(NEXTSTREAK)getClip(CLIPF[NEXTSTREAK])}
+function playStreak(){if(!NEXTSTREAK||NEXTSTREAK.indexOf('streak/'+S.music+'-')!==0)pickStreak();const n=NEXTSTREAK;if(S.music==='none'||!n)return;clip(n,null,.25);setTimeout(()=>{delete CLIPB[CLIPF[n]];pickStreak()},1000)}
 function clip(name,_,delay){const f=CLIPF[name];if(!S.sound||!f)return;getClip(f).then(buf=>{const a=ac();if(!buf||!a||!S.sound)return;try{clipNow&&clipNow.stop()}catch(e){}const src=a.createBufferSource();src.buffer=buf;src.connect(a.destination);src.start(a.currentTime+(delay||0));clipNow=src})}
 const clipName=it=>it.glyph!=null?(/^[A-Za-z]$/.test(it.glyph)?'letter-'+it.glyph.toUpperCase():/^\d+$/.test(it.glyph)?'getal-'+it.glyph:'woord-'+it.glyph.toLowerCase()):'prent-'+it.name.replace(/ /g,'-');
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
@@ -390,7 +394,7 @@ function check(auto){if(locked||!strokes.length||(auto&&S.rep))return;const r=sc
   if(r.at){const h=paper.clientHeight;for(const g of r.at){const x=(g.x0+g.x1)/2*h,y=(g.r+.82)/3*h+h/3*.09;gX.fillStyle=g.s>=th[Math.floor(th.length/2)]?'#2fc764':g.s>=th[0]?'#ffb000':'#ff4f5e';gX.beginPath();gX.arc(x,y,Math.max(5,h*.012),0,6.283);gX.fill()}}
   fb.querySelector('.re').onclick=()=>{SFX.swish();start(idx)};
   const g=fb.querySelector('.go');if(g)g.onclick=()=>{SFX.swish();start(idx+1)};
-  if(big){clip('reeks',null,.25);confetti(8,true);fireworks()}else if(st){clip('sterre-'+(full?5:st),null,.25);if(full)confetti(st)}else clip('probeer-weer',SFX.oops)}
+  if(big){playStreak();confetti(8,true);fireworks()}else if(st){clip('sterre-'+(full?5:st),null,.25);if(full)confetti(st)}else clip('probeer-weer',SFX.oops)}
 const CP=[];let cpRun=false,cpEnd=0;
 function confetti(n,big){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const w=paper.clientWidth,h=paper.clientHeight,k=big?1.6:1;
   for(let i=0;i<40*n;i++)CP.push({x:big?Math.random()*w:w/2,y:big?-20-Math.random()*h*.6:h*.45,vx:(Math.random()-.5)*(big?6:14),vy:big?Math.random()*3:-Math.random()*14-4,c:TCOL[i%6],r:(Math.random()*6+4)*k,a:Math.random()*6});
@@ -413,10 +417,10 @@ let holdT=0,holdS=0;const gear=$('#gear');
 const stopHold=()=>{cancelAnimationFrame(holdT);gear.style.setProperty('--p',0)};
 const holdStart=e=>{e.preventDefault();holdS=performance.now();(function f(t){const p=Math.min(1,(t-holdS)/1500);gear.style.setProperty('--p',p);if(p>=1){stopHold();openPar()}else holdT=requestAnimationFrame(f)})(holdS)};gear.addEventListener(window.PointerEvent?'pointerdown':'touchstart',holdStart);
 (window.PointerEvent?['pointerup','pointerleave','pointercancel']:['touchend','touchcancel']).forEach(ev=>gear.addEventListener(ev,stopHold));
-const OPTS=[['sound','Klank',[[true,'Aan'],[false,'Stil']]],['level','Moeilikheid',[['easy','Maklik'],['normal','Normaal'],['hard','Moeilik']]],['mode','Tekenmodus',[['trace','Natrek'],['copy','Kopieer']]],['rep','Herhaal-skryf',[[false,'Af'],[true,'Aan']]],['case','Letters',[['upper','ABC'],['lower','abc']]],['auto','Kyk self na',[[true,'Aan'],[false,'Af']]]];
+const OPTS=[['sound','Klank',[[true,'Aan'],[false,'Stil']]],['level','Moeilikheid',[['easy','Maklik'],['normal','Normaal'],['hard','Moeilik']]],['mode','Tekenmodus',[['trace','Natrek'],['copy','Kopieer']]],['rep','Herhaal-skryf',[[false,'Af'],[true,'Aan']]],['case','Letters',[['upper','ABC'],['lower','abc']]],['auto','Kyk self na',[[true,'Aan'],[false,'Af']]],['music','Reeks-musiek',[['none','Geen'],['vivaldi','Vivaldi'],['bach','Bach'],['rock','Rock'],['pop','Pop']]]];
 function openPar(){$('#opts').innerHTML=OPTS.map(([k,l,vs])=>`<div class="opt"><b>${l}</b><div class="seg">${vs.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`).join('')+
-  `<p style="margin-top:10px">Natrek wys 'n dowwe gidsvorm om oor te teken. Kopieer wys 'n klein voorbeeld in die hoek en kyk of die kind die regte vorm enige plek op die blad geteken het. Moeilikheid kies wat geteken word en hoe streng die sterre is. Maklik: eenvoudige letters, getalle 0 tot 5 en basiese vorms (sirkel, vierkant, driehoek). Normaal: die hele alfabet, 0 tot 10 en gewone prentjies. Moeilik: ook kort woordjies, getalle tot 100 en ingewikkelde prentjies, met strenger punte. Herhaal-skryf wys drie skryflyne met een voorbeeld aan die begin van die eerste lyn; die kind skryf dit soveel keer as wat pas en druk dan die groen regmerkie. Elke poging kry 'n kolletjie (groen, geel of rooi) en die sterre is die gemiddeld. Hoofletters of kleinletters kan ook op die letterskerm gekies word.</p>`;
-  $('#opts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;S[k]=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;save();openPar()});
+  `<p style="margin-top:10px">Natrek wys 'n dowwe gidsvorm om oor te teken. Kopieer wys 'n klein voorbeeld in die hoek en kyk of die kind die regte vorm enige plek op die blad geteken het. Moeilikheid kies wat geteken word en hoe streng die sterre is. Maklik: eenvoudige letters, getalle 0 tot 5 en basiese vorms (sirkel, vierkant, driehoek). Normaal: die hele alfabet, 0 tot 10 en gewone prentjies. Moeilik: ook kort woordjies, getalle tot 100 en ingewikkelde prentjies, met strenger punte. Herhaal-skryf wys drie skryflyne met een voorbeeld aan die begin van die eerste lyn; die kind skryf dit soveel keer as wat pas en druk dan die groen regmerkie. Elke poging kry 'n kolletjie (groen, geel of rooi) en die sterre is die gemiddeld. Hoofletters of kleinletters kan ook op die letterskerm gekies word. Reeks-musiek kies watter musiek speel wanneer die kind 10 keer na mekaar vol sterre kry (elke keer 'n ander snit uit die gekose groep); Geen speel net die vuurwerke sonder musiek.</p>`;
+  $('#opts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;S[k]=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;save();if(k==='music')pickStreak();openPar()});
   $('#reset').textContent='Vee alle sterre uit';$('#par').hidden=false}
 $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){STARS={};save();b.textContent='Sterre uitgevee';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Tik weer om al die sterre uit te vee'}};
 const closePar=()=>{$('#par').hidden=true;$('#reset').removeAttribute('data-c')};$('#pdone').onclick=closePar;$('#pdone2').onclick=closePar;
