@@ -119,7 +119,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </head>
 <body>
 <section id="home" class="scr">
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">0412-1519</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">0412-1544</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -346,7 +346,7 @@ function drawGuide(){const w=paper.clientWidth,h=paper.clientHeight;gX.clearRect
     const rh=h/3,bh=rh*.64;for(let r=0;r<3;r++){const top=r*rh+rh*.18,mid=r*rh+rh*.5,base=r*rh+rh*.82;
       gX.setLineDash([]);gX.lineWidth=2;gX.strokeStyle='#b9cfe9';gX.beginPath();gX.moveTo(0,top);gX.lineTo(w,top);gX.moveTo(0,base);gX.lineTo(w,base);gX.stroke();
       gX.setLineDash([8,8]);gX.lineWidth=1.5;gX.strokeStyle='#d3e1f2';gX.beginPath();gX.moveTo(0,mid);gX.lineTo(w,mid);gX.stroke();gX.setLineDash([]);
-      drawShape(gX,cur,bh*.25,top,bh,'guide')}
+      if(r===0)drawShape(gX,cur,bh*.25,top,bh,'guide')}
     return}
   if(S.mode==='trace')drawShape(gX,cur,box.x,box.y,box.s,'guide');
   else{const m=Math.min(w,h)*.26;gX.fillStyle='#f3f7fc';gX.beginPath();gX.roundRect?gX.roundRect(10,10,m,m,18):gX.rect(10,10,m,m);gX.fill();drawShape(gX,cur,10,10,m,'show')}}
@@ -400,7 +400,7 @@ const holdStart=e=>{e.preventDefault();holdS=performance.now();(function f(t){co
 (window.PointerEvent?['pointerup','pointerleave','pointercancel']:['touchend','touchcancel']).forEach(ev=>gear.addEventListener(ev,stopHold));
 const OPTS=[['sound','Klank',[[true,'Aan'],[false,'Stil']]],['level','Moeilikheid',[['easy','Maklik'],['normal','Normaal'],['hard','Moeilik']]],['mode','Tekenmodus',[['trace','Natrek'],['copy','Kopieer']]],['rep','Herhaal-skryf',[[false,'Af'],[true,'Aan']]],['case','Letters',[['upper','ABC'],['lower','abc']]],['auto','Kyk self na',[[true,'Aan'],[false,'Af']]]];
 function openPar(){$('#opts').innerHTML=OPTS.map(([k,l,vs])=>`<div class="opt"><b>${l}</b><div class="seg">${vs.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`).join('')+
-  `<p style="margin-top:10px">Natrek wys 'n dowwe gidsvorm om oor te teken. Kopieer wys 'n klein voorbeeld in die hoek en kyk of die kind die regte vorm enige plek op die blad geteken het. Moeilikheid kies wat geteken word en hoe streng die sterre is. Maklik: eenvoudige letters, getalle 0 tot 5 en basiese vorms (sirkel, vierkant, driehoek). Normaal: die hele alfabet, 0 tot 10 en gewone prentjies. Moeilik: ook kort woordjies, getalle tot 100 en ingewikkelde prentjies, met strenger punte. Herhaal-skryf wys drie skryflyne met 'n voorbeeld aan die begin van elke lyn; die kind skryf dit soveel keer as wat pas en druk dan die groen regmerkie. Elke poging kry 'n kolletjie (groen, geel of rooi) en die sterre is die gemiddeld. Hoofletters of kleinletters kan ook op die letterskerm gekies word.</p>`;
+  `<p style="margin-top:10px">Natrek wys 'n dowwe gidsvorm om oor te teken. Kopieer wys 'n klein voorbeeld in die hoek en kyk of die kind die regte vorm enige plek op die blad geteken het. Moeilikheid kies wat geteken word en hoe streng die sterre is. Maklik: eenvoudige letters, getalle 0 tot 5 en basiese vorms (sirkel, vierkant, driehoek). Normaal: die hele alfabet, 0 tot 10 en gewone prentjies. Moeilik: ook kort woordjies, getalle tot 100 en ingewikkelde prentjies, met strenger punte. Herhaal-skryf wys drie skryflyne met een voorbeeld aan die begin van die eerste lyn; die kind skryf dit soveel keer as wat pas en druk dan die groen regmerkie. Elke poging kry 'n kolletjie (groen, geel of rooi) en die sterre is die gemiddeld. Hoofletters of kleinletters kan ook op die letterskerm gekies word.</p>`;
   $('#opts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;S[k]=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;save();openPar()});
   $('#reset').textContent='Vee alle sterre uit';$('#par').hidden=false}
 $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){STARS={};save();b.textContent='Sterre uitgevee';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Tik weer om al die sterre uit te vee'}};
