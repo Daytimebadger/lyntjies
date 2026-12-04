@@ -8,6 +8,13 @@
 <meta name="apple-mobile-web-app-title" content="Lyntjies">
 <meta name="theme-color" content="#5ec2ff">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+/* Shows any script error on screen (small box at the bottom) so problems on older iPads can be photographed. */
+(function(){function show(t){try{var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#fff3f3;color:#a00;font:13px/1.35 -apple-system,sans-serif;padding:8px 10px;border:2px solid #e66;border-radius:10px;white-space:pre-wrap;max-height:40%;overflow:auto';(document.body||document.documentElement).appendChild(d)}d.textContent+=(d.textContent?'\n':'')+t}catch(e){}}
+window.onerror=function(m,src,l,c,e){show('Fout: '+m+' (reël '+l+':'+c+')'+(e&&e.stack?'\n'+String(e.stack).split('\n').slice(0,3).join('\n'):''))};
+window.addEventListener('unhandledrejection',function(e){show('Fout (promise): '+(e.reason&&e.reason.message||e.reason))});
+window.__showErr=show;})();
+</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Lyntjies</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
