@@ -9,7 +9,7 @@ Clips are stored on the iPad at the first visit, so they play instantly and work
 |---|---|
 | `sterre-1.m4a` … `sterre-5.m4a` | After 1 to 5 stars, e.g. "Mooi so!" or "Fantasties!". `sterre-5` also plays for full marks on Maklik (which scores out of 3). |
 | `probeer-weer.m4a` | After 0 stars, e.g. "Probeer weer!" |
-| `reeks.m4a` | Streak: full stars 10 times in a row (with fireworks). Falls back to `sterre-5` if missing. |
+| `reeks.m4a` | Streak: full stars 10 times in a row (with fireworks). The current clip is the opening of Vivaldi's *Spring* (The Four Seasons), synthesised from the public-domain score by `tools/vivaldi-spring-clip.py`, so there are no recording rights involved. |
 
 ## When a letter, number or picture opens (in `audio/items/`)
 Also plays when the child taps the top bar.

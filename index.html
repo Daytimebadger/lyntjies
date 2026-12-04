@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </head>
 <body>
 <section id="home" class="scr">
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">0412-1652</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">0412-1654</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -390,7 +390,7 @@ function check(auto){if(locked||!strokes.length||(auto&&S.rep))return;const r=sc
   if(r.at){const h=paper.clientHeight;for(const g of r.at){const x=(g.x0+g.x1)/2*h,y=(g.r+.82)/3*h+h/3*.09;gX.fillStyle=g.s>=th[Math.floor(th.length/2)]?'#2fc764':g.s>=th[0]?'#ffb000':'#ff4f5e';gX.beginPath();gX.arc(x,y,Math.max(5,h*.012),0,6.283);gX.fill()}}
   fb.querySelector('.re').onclick=()=>{SFX.swish();start(idx)};
   const g=fb.querySelector('.go');if(g)g.onclick=()=>{SFX.swish();start(idx+1)};
-  if(big){clip(CLIPF.reeks?'reeks':'sterre-5',null,.25);confetti(8,true);fireworks()}else if(st){clip('sterre-'+(full?5:st),null,.25);if(full)confetti(st)}else clip('probeer-weer',SFX.oops)}
+  if(big){clip('reeks',null,.25);confetti(8,true);fireworks()}else if(st){clip('sterre-'+(full?5:st),null,.25);if(full)confetti(st)}else clip('probeer-weer',SFX.oops)}
 const CP=[];let cpRun=false,cpEnd=0;
 function confetti(n,big){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const w=paper.clientWidth,h=paper.clientHeight,k=big?1.6:1;
   for(let i=0;i<40*n;i++)CP.push({x:big?Math.random()*w:w/2,y:big?-20-Math.random()*h*.6:h*.45,vx:(Math.random()-.5)*(big?6:14),vy:big?Math.random()*3:-Math.random()*14-4,c:TCOL[i%6],r:(Math.random()*6+4)*k,a:Math.random()*6});
