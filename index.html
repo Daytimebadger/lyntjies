@@ -104,6 +104,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #caseT{margin-left:auto;display:flex;background:rgba(255,255,255,.4);border-radius:32px;padding:5px;gap:4px}
 #caseT button{height:56px;height:clamp(44px,6vw,56px);padding:0 26px;padding:0 clamp(16px,3vw,26px);border-radius:28px;background:none;font:700 32px/1 Andika,sans-serif;font:700 clamp(24px,4vw,32px)/1 Andika,sans-serif;color:#fff}
 #caseT button.on{background:#fff;color:var(--red);box-shadow:0 3px 0 rgba(23,50,77,.18)}
+#fb.rp{justify-content:flex-end}#fb.rp .card{padding:12px 16px}#fb.rp .bigst svg{width:40px;height:40px}#fb.rp .row .btn{width:56px;height:56px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Older Safari (iPad before iOS 15): no aspect-ratio and no gap in flex rows */
 @supports not (aspect-ratio:1/1){
@@ -118,7 +119,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </head>
 <body>
 <section id="home" class="scr">
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">0412-1414</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">0412-1519</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -194,7 +195,7 @@ const PICS=[
 ].map(([name,col,d,lv])=>({key:'p:'+name,name:AFN[name],col,d,lv,say:name,P:new Path2D(d)}));
 const picSvg=(p,col)=>`<svg class="pic" viewBox="0 0 100 100"><path d="${p.d}" fill="none" stroke="${col||p.col}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-let S={case:'upper',mode:'trace',level:'normal',sound:true,voice:true,auto:true};
+let S={rep:false,case:'upper',mode:'trace',level:'normal',sound:true,voice:true,auto:true};
 let STARS={};
 try{Object.assign(S,JSON.parse(localStorage.getItem('ll-set')||'{}'));STARS=JSON.parse(localStorage.getItem('ll-stars-v3')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('ll-set',JSON.stringify(S));localStorage.setItem('ll-stars-v3',JSON.stringify(STARS))}catch(e){}};
@@ -252,8 +253,8 @@ let mcache={};
 function grid(){const c=document.createElement('canvas');c.width=c.height=N;return c}
 function toMask(c){const d=c.getContext('2d').getImageData(0,0,N,N).data,m=new Uint8Array(N*N);for(let i=0;i<N*N;i++)m[i]=d[i*4+3]>110?1:0;return m}
 function tmask(it){return mcache[it.key]||(mcache[it.key]=(()=>{const c=grid();drawShape(c.getContext('2d'),it,N*IN,N*IN,N*(1-2*IN),'mask');return toMask(c)})())}
-function rasterInk(map,lw){const c=grid(),x=c.getContext('2d');x.lineCap=x.lineJoin='round';x.lineWidth=lw;x.strokeStyle='#000';
-  for(const s of strokes){x.beginPath();s.pts.forEach((p,i)=>{const[a,b]=map(p);i?x.lineTo(a,b):x.moveTo(a,b)});if(s.pts.length===1){const[a,b]=map(s.pts[0]);x.lineTo(a+.1,b)}x.stroke()}return toMask(c)}
+function rasterInk(map,lw,list){list=list||strokes;const c=grid(),x=c.getContext('2d');x.lineCap=x.lineJoin='round';x.lineWidth=lw;x.strokeStyle='#000';
+  for(const s of list){x.beginPath();s.pts.forEach((p,i)=>{const[a,b]=map(p);i?x.lineTo(a,b):x.moveTo(a,b)});if(s.pts.length===1){const[a,b]=map(s.pts[0]);x.lineTo(a+.1,b)}x.stroke()}return toMask(c)}
 function dt(m){const D=new Float32Array(N*N);for(let i=0;i<N*N;i++)D[i]=m[i]?0:1e6;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;let v=D[i];if(x>0)v=Math.min(v,D[i-1]+3);if(y>0){v=Math.min(v,D[i-N]+3);if(x>0)v=Math.min(v,D[i-N-1]+4);if(x<N-1)v=Math.min(v,D[i-N+1]+4)}D[i]=v}
   for(let y=N-1;y>=0;y--)for(let x=N-1;x>=0;x--){const i=y*N+x;let v=D[i];if(x<N-1)v=Math.min(v,D[i+1]+3);if(y<N-1){v=Math.min(v,D[i+N]+3);if(x<N-1)v=Math.min(v,D[i+N+1]+4);if(x>0)v=Math.min(v,D[i+N-1]+4)}D[i]=v}
@@ -277,8 +278,25 @@ function normMask(m){let x0=N,y0=N,x1=-1,y1=-1;for(let y=0;y<N;y++)for(let x=0;x
 let ncache={};
 const nmask=it=>ncache[it.key]||(ncache[it.key]=normMask(tmask(it)));
 
+function normScore(list){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of list)for(const p of s.pts){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+  const ext=Math.max(x1-x0,y1-y0,.02),sc=.7*N/ext,ox=(N-(x1-x0)*sc)/2,oy=(N-(y1-y0)*sc)/2;
+  const I=normMask(rasterInk(p=>[ox+(p[0]-x0)*sc,oy+(p[1]-y0)*sc],Math.min(6,Math.max(2.5,brushPx()/box.s*sc*.8)),list));
+  const r=cmp(nmask(cur),I,lvl().tol);r.s=Math.min(1,r.s+.04);return r}
+/* Repeat writing: split the ink into attempts (per row, strokes that overlap or sit close together side by side),
+   score each attempt's shape on its own, lower it if it spills well outside the lines or is tiny, then average. */
+function attempts(){const rows=[[],[],[]],out=[];
+  for(const s of strokes){let sy=0,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of s.pts){sy+=p[1];x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+    rows[Math.max(0,Math.min(2,Math.floor(sy/s.pts.length*3)))].push({s,x0,x1,y0,y1})}
+  rows.forEach((rs,r)=>{rs.sort((a,b)=>a.x0-b.x0);let g=null;const gap=.64/3*.22;
+    for(const k of rs){if(g&&k.x0<=g.x1+gap){g.list.push(k.s);g.x1=Math.max(g.x1,k.x1);g.y0=Math.min(g.y0,k.y0);g.y1=Math.max(g.y1,k.y1)}else{g={r,list:[k.s],x0:k.x0,x1:k.x1,y0:k.y0,y1:k.y1};out.push(g)}}});
+  return out}
+function repScore(){const at=attempts();if(!at.length)return{s:0,cov:0,nI:0,at};let sum=0;
+  for(const g of at){const top=(g.r+.18)/3,base=(g.r+.82)/3,bh=.64/3;const over=(Math.max(0,top-g.y0)+Math.max(0,g.y1-base))/bh,hh=(g.y1-g.y0)/bh;
+    let pos=over<=.2?1:Math.max(.4,1-(over-.2)*1.2);if(hh<.3)pos*=Math.max(.4,hh/.3);g.s=normScore(g.list).s*pos;sum+=g.s}
+  return{s:sum/at.length*Math.min(1,at.length/3),cov:1,nI:99,at}}
 function score(){
   const L=lvl();
+  if(S.rep)return repScore();
   if(S.mode==='trace'){
     const I=rasterInk(p=>[N*IN+p[0]*N*(1-2*IN),N*IN+p[1]*N*(1-2*IN)],BRUSH*N*(1-2*IN));
     return cmp(tmask(cur),I,L.tol);
@@ -321,19 +339,26 @@ $('#ok').onclick=()=>{ac();check(false)};
 const paper=$('#paper'),gC=$('#guide'),iC=$('#ink'),fC=$('#fx'),gX=gC.getContext('2d'),iX=iC.getContext('2d'),fX=fC.getContext('2d');
 function layout(){if($('#play').hidden||!cur)return;const w=paper.clientWidth,h=paper.clientHeight;dpr=Math.min(2,window.devicePixelRatio||1);
   for(const c of [gC,iC,fC]){c.width=w*dpr;c.height=h*dpr;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
-  const s=Math.min(w,h)*.86;box={x:(w-s)/2,y:(h-s)/2,s};drawGuide();drawInk()}
+  if(S.rep)box={x:0,y:0,s:h};else{const s=Math.min(w,h)*.86;box={x:(w-s)/2,y:(h-s)/2,s}}drawGuide();drawInk()}
+const brushPx=()=>S.rep?box.s/3*.075:BRUSH*box.s;
 function drawGuide(){const w=paper.clientWidth,h=paper.clientHeight;gX.clearRect(0,0,w,h);
+  if(S.rep){/* repeat writing: three handwriting rows, a faint example at the start of each */
+    const rh=h/3,bh=rh*.64;for(let r=0;r<3;r++){const top=r*rh+rh*.18,mid=r*rh+rh*.5,base=r*rh+rh*.82;
+      gX.setLineDash([]);gX.lineWidth=2;gX.strokeStyle='#b9cfe9';gX.beginPath();gX.moveTo(0,top);gX.lineTo(w,top);gX.moveTo(0,base);gX.lineTo(w,base);gX.stroke();
+      gX.setLineDash([8,8]);gX.lineWidth=1.5;gX.strokeStyle='#d3e1f2';gX.beginPath();gX.moveTo(0,mid);gX.lineTo(w,mid);gX.stroke();gX.setLineDash([]);
+      drawShape(gX,cur,bh*.25,top,bh,'guide')}
+    return}
   if(S.mode==='trace')drawShape(gX,cur,box.x,box.y,box.s,'guide');
   else{const m=Math.min(w,h)*.26;gX.fillStyle='#f3f7fc';gX.beginPath();gX.roundRect?gX.roundRect(10,10,m,m,18):gX.rect(10,10,m,m);gX.fill();drawShape(gX,cur,10,10,m,'show')}}
 const colOf=(s,i)=>s.c==='rainbow'?`hsl(${(i*7)%360},90%,55%)`:s.c;
 function seg(s,i){const a=s.pts[Math.max(0,i-1)],b=s.pts[i];iX.strokeStyle=colOf(s,i);iX.beginPath();iX.moveTo(box.x+a[0]*box.s,box.y+a[1]*box.s);iX.lineTo(box.x+b[0]*box.s+(i?0:.1),box.y+b[1]*box.s);iX.stroke()}
-function drawInk(){iX.clearRect(0,0,iC.width,iC.height);iX.lineCap=iX.lineJoin='round';iX.lineWidth=BRUSH*box.s;for(const s of strokes)for(let i=0;i<s.pts.length;i++)seg(s,i)}
+function drawInk(){iX.clearRect(0,0,iC.width,iC.height);iX.lineCap=iX.lineJoin='round';iX.lineWidth=brushPx();for(const s of strokes)for(let i=0;i<s.pts.length;i++)seg(s,i)}
 const uv=e=>{const r=iC.getBoundingClientRect();return[(e.clientX-r.left-box.x)/box.s,(e.clientY-r.top-box.y)/box.s]};
 iC.addEventListener('pointerdown',e=>{if(locked)return;e.preventDefault();ac();try{iC.setPointerCapture(e.pointerId)}catch(_){}clearTimeout(autoT);
-  const s={c:CRAYONS[color],pts:[uv(e)]};strokes.push(s);active[e.pointerId]=s;iX.lineCap=iX.lineJoin='round';iX.lineWidth=BRUSH*box.s;seg(s,0)});
+  const s={c:CRAYONS[color],pts:[uv(e)]};strokes.push(s);active[e.pointerId]=s;iX.lineCap=iX.lineJoin='round';iX.lineWidth=brushPx();seg(s,0)});
 iC.addEventListener('pointermove',e=>{const s=active[e.pointerId];if(!s)return;e.preventDefault();
   for(const ev of (e.getCoalescedEvents?e.getCoalescedEvents():[e])||[e]){s.pts.push(uv(ev));seg(s,s.pts.length-1)}});
-const up=e=>{if(!active[e.pointerId])return;delete active[e.pointerId];if(!Object.keys(active).length&&S.auto){clearTimeout(autoT);autoT=setTimeout(()=>check(true),2800)}};
+const up=e=>{if(!active[e.pointerId])return;delete active[e.pointerId];if(!Object.keys(active).length&&S.auto&&!S.rep){clearTimeout(autoT);autoT=setTimeout(()=>check(true),2800)}};
 iC.addEventListener('pointerup',up);iC.addEventListener('pointercancel',up);
 if(!window.PointerEvent){/* older iPads (iOS 12): taps on buttons don't always become clicks, so turn a short tap on a button into a click ourselves */
   let tb=null,tx=0,ty=0;const btnOf=n=>{while(n&&n!==document){if(n.tagName==='BUTTON')return n;n=n.parentNode}return null};
@@ -342,7 +367,7 @@ if(!window.PointerEvent){/* older iPads (iOS 12): taps on buttons don't always b
 }
 if(!window.PointerEvent){/* older iPads: same drawing via touch events */
   const each=(e,fn)=>{for(let k=0;k<e.changedTouches.length;k++){const t=e.changedTouches[k];fn({pointerId:t.identifier,clientX:t.clientX,clientY:t.clientY,preventDefault(){}})}};
-  iC.addEventListener('touchstart',e=>{e.preventDefault();each(e,ev=>{if(locked)return;ac();clearTimeout(autoT);const s={c:CRAYONS[color],pts:[uv(ev)]};strokes.push(s);active[ev.pointerId]=s;iX.lineCap=iX.lineJoin='round';iX.lineWidth=BRUSH*box.s;seg(s,0)})},{passive:false});
+  iC.addEventListener('touchstart',e=>{e.preventDefault();each(e,ev=>{if(locked)return;ac();clearTimeout(autoT);const s={c:CRAYONS[color],pts:[uv(ev)]};strokes.push(s);active[ev.pointerId]=s;iX.lineCap=iX.lineJoin='round';iX.lineWidth=brushPx();seg(s,0)})},{passive:false});
   iC.addEventListener('touchmove',e=>{e.preventDefault();each(e,ev=>{const s=active[ev.pointerId];if(s){s.pts.push(uv(ev));seg(s,s.pts.length-1)}})},{passive:false});
   iC.addEventListener('touchend',e=>{e.preventDefault();each(e,up)},{passive:false});iC.addEventListener('touchcancel',e=>each(e,up));
 }
@@ -351,14 +376,15 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 if(window.ResizeObserver)new ResizeObserver(layout).observe(paper);else{addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,300))}
 
 /* ---------- scoring feedback ---------- */
-function check(auto){if(locked||!strokes.length)return;const r=score();
+function check(auto){if(locked||!strokes.length||(auto&&S.rep))return;const r=score();
   if(auto===true&&(S.mode==='trace'?r.cov<.35:r.nI<12)){autoT=setTimeout(()=>check('late'),3500);return}
   const th=lvl().th;let st=r.like?0:th.filter(t=>r.s>=t).length;
   locked=true;const sk=S.level+':'+cur.key;if(st>(STARS[sk]||0)){STARS[sk]=st;save()}
   const fb=$('#fb');
   fb.innerHTML=`<div class="card">${r.like?`<div class="like wob">${r.like.glyph!=null?`<span style="color:${r.like.col}">${r.like.glyph}</span>`:picSvg(r.like)}<span style="font:700 56px/1 Fredoka,sans-serif;color:#9fb3d1">?</span></div>`:`<div class="bigst ${st?'':'wob'}">${[...Array(lvl().th.length).keys()].map(k=>STAR(k<st)).join('')}</div>`}
     <div class="row"><button class="btn re ${st?'':'pulse'}" aria-label="Probeer weer"><svg viewBox="0 0 24 24" fill="none" stroke="#17324d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>${st?`<button class="btn go pulse" aria-label="Volgende"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>`:''}</div></div>`;
-  fb.hidden=false;
+  fb.className=S.rep?'rp':'';fb.hidden=false;
+  if(r.at){const h=paper.clientHeight;for(const g of r.at){const x=(g.x0+g.x1)/2*h,y=(g.r+.82)/3*h+h/3*.09;gX.fillStyle=g.s>=th[Math.floor(th.length/2)]?'#2fc764':g.s>=th[0]?'#ffb000':'#ff4f5e';gX.beginPath();gX.arc(x,y,Math.max(5,h*.012),0,6.283);gX.fill()}}
   fb.querySelector('.re').onclick=()=>{SFX.swish();start(idx)};
   const g=fb.querySelector('.go');if(g)g.onclick=()=>{SFX.swish();start(idx+1)};
   if(st){for(let k=0;k<st;k++)SFX.star(k+1);clip('sterre-'+(st===th.length?5:st),null,.25);if(st>=th.length-1)confetti(st)}else clip('probeer-weer',SFX.oops)}
@@ -372,9 +398,9 @@ let holdT=0,holdS=0;const gear=$('#gear');
 const stopHold=()=>{cancelAnimationFrame(holdT);gear.style.setProperty('--p',0)};
 const holdStart=e=>{e.preventDefault();holdS=performance.now();(function f(t){const p=Math.min(1,(t-holdS)/1500);gear.style.setProperty('--p',p);if(p>=1){stopHold();openPar()}else holdT=requestAnimationFrame(f)})(holdS)};gear.addEventListener(window.PointerEvent?'pointerdown':'touchstart',holdStart);
 (window.PointerEvent?['pointerup','pointerleave','pointercancel']:['touchend','touchcancel']).forEach(ev=>gear.addEventListener(ev,stopHold));
-const OPTS=[['sound','Klank',[[true,'Aan'],[false,'Stil']]],['level','Moeilikheid',[['easy','Maklik'],['normal','Normaal'],['hard','Moeilik']]],['mode','Tekenmodus',[['trace','Natrek'],['copy','Kopieer']]],['case','Letters',[['upper','ABC'],['lower','abc']]],['auto','Kyk self na',[[true,'Aan'],[false,'Af']]]];
+const OPTS=[['sound','Klank',[[true,'Aan'],[false,'Stil']]],['level','Moeilikheid',[['easy','Maklik'],['normal','Normaal'],['hard','Moeilik']]],['mode','Tekenmodus',[['trace','Natrek'],['copy','Kopieer']]],['rep','Herhaal-skryf',[[false,'Af'],[true,'Aan']]],['case','Letters',[['upper','ABC'],['lower','abc']]],['auto','Kyk self na',[[true,'Aan'],[false,'Af']]]];
 function openPar(){$('#opts').innerHTML=OPTS.map(([k,l,vs])=>`<div class="opt"><b>${l}</b><div class="seg">${vs.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`).join('')+
-  `<p style="margin-top:10px">Natrek wys 'n dowwe gidsvorm om oor te teken. Kopieer wys 'n klein voorbeeld in die hoek en kyk of die kind die regte vorm enige plek op die blad geteken het. Moeilikheid kies wat geteken word en hoe streng die sterre is. Maklik: eenvoudige letters, getalle 0 tot 5 en basiese vorms (sirkel, vierkant, driehoek). Normaal: die hele alfabet, 0 tot 10 en gewone prentjies. Moeilik: ook kort woordjies, getalle tot 100 en ingewikkelde prentjies, met strenger punte. Hoofletters of kleinletters kan ook op die letterskerm gekies word.</p>`;
+  `<p style="margin-top:10px">Natrek wys 'n dowwe gidsvorm om oor te teken. Kopieer wys 'n klein voorbeeld in die hoek en kyk of die kind die regte vorm enige plek op die blad geteken het. Moeilikheid kies wat geteken word en hoe streng die sterre is. Maklik: eenvoudige letters, getalle 0 tot 5 en basiese vorms (sirkel, vierkant, driehoek). Normaal: die hele alfabet, 0 tot 10 en gewone prentjies. Moeilik: ook kort woordjies, getalle tot 100 en ingewikkelde prentjies, met strenger punte. Herhaal-skryf wys drie skryflyne met 'n voorbeeld aan die begin van elke lyn; die kind skryf dit soveel keer as wat pas en druk dan die groen regmerkie. Elke poging kry 'n kolletjie (groen, geel of rooi) en die sterre is die gemiddeld. Hoofletters of kleinletters kan ook op die letterskerm gekies word.</p>`;
   $('#opts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;S[k]=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;save();openPar()});
   $('#reset').textContent='Vee alle sterre uit';$('#par').hidden=false}
 $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){STARS={};save();b.textContent='Sterre uitgevee';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Tik weer om al die sterre uit te vee'}};

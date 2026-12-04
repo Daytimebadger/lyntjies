@@ -7,6 +7,7 @@
   - Maklik: simple letters (C H I L O S T U V X), numbers 0 to 5, basic shapes (circle, square, triangle, cross, wave, heart), lenient scoring.
   - Normaal: full alphabet, 0 to 10, everyday pictures.
   - Moeilik: adds short Afrikaans words, numbers to 20 plus 25, 50 and 100, and detailed pictures (butterfly, rocket, snail and more), stricter scoring.
+- Herhaal-skryf (repeat writing, under the gear): three handwriting rows with a faint example at the start of each. The child writes it as many times as fits and taps the tick; each attempt gets a green, yellow or red dot and the stars are the average (fewer than 3 attempts lowers the score). Auto-check is off in this mode.
 - Optional recorded audio clips: see [audio/LEESMY.md](audio/LEESMY.md).
 - Works offline after the first visit: the page, fonts and clips are stored on the device by `sw.js` and served from there, so a bad network doesn't slow it down. Updates download in the background and show from the next launch.
 
