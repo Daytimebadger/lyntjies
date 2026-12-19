@@ -115,8 +115,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .card>*+*{margin-left:14px}.cats{grid-gap:24px}.grid{grid-gap:14px}
 #home .cats{margin-top:24px}
 }
-#profs{display:flex;flex-wrap:wrap;justify-content:center;max-width:900px;margin:0 0 22px}
-#profs button{margin:5px 6px;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.3);color:#fff;font:700 22px/1.1 Fredoka,sans-serif;box-shadow:0 3px 0 rgba(23,50,77,.15)}
+#profs{position:fixed;top:12px;top:calc(12px + env(safe-area-inset-top,0px));right:72px;right:calc(max(16px,env(safe-area-inset-right,0px)) + 56px);left:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;z-index:2}
+#profs button{margin:0 0 6px 8px;height:44px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.35);color:#fff;font:700 18px/44px Fredoka,sans-serif;box-shadow:0 3px 0 rgba(23,50,77,.15)}
 #profs button.on{background:#fff;color:#17324d}
 #par .seg.wrap{flex-wrap:wrap;flex:0 1 auto;justify-content:flex-end}
 #par input.pn{flex:1 1 140px;margin:3px 0 3px auto;max-width:240px;padding:9px 12px;border:2px solid #dfe8f2;border-radius:12px;font:600 16px system-ui,sans-serif;color:#17324d}
@@ -131,7 +131,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <body>
 <section id="home" class="scr">
   <div id="profs" hidden></div>
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1112</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1113</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -543,7 +543,7 @@ if('serviceWorker' in navigator){
 }
 /* Self-update: the home-screen app on old iPads can keep running an old copy. On every open and every return to the app,
    compare this build with version.txt on the server; if they differ, drop the stored copy and load the new one. */
-(function(){var V='1912-1112',busy=false;
+(function(){var V='1912-1113',busy=false;
 function chk(){if(busy||!navigator.onLine&&navigator.onLine!==undefined)return;busy=true;
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').replace(/\s/g,'');busy=false;
     if(!t||t===V)return;var g='';try{g=sessionStorage.getItem('ll-upd')||''}catch(e){}if(g===t)return;try{sessionStorage.setItem('ll-upd',t)}catch(e){}
