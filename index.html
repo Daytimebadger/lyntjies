@@ -131,7 +131,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <body>
 <section id="home" class="scr">
   <div id="profs" hidden></div>
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1113</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1120</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -514,8 +514,7 @@ function renderProfs(){const h=$('#profs');h.hidden=PROF.list.length<2;h.innerHT
 function switchProf(id){if(id===PROF.cur)return;save();PROF.cur=id;loadProf();save();pickStreak();renderProfs();applyTheme()}
 $('#profs').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-p]');if(b)switchProf(b.dataset.p)});
 renderProfs();
-function openPar(){$('#opts').innerHTML=profHtml()+OPTS.map(([k,l,vs])=>`<div class="opt"><b>${l}</b><div class="seg">${vs.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`).join('')+
-  `<p style="margin-top:10px">Natrek wys 'n dowwe gidsvorm om oor te teken. Kopieer wys 'n klein voorbeeld in die hoek en kyk of die kind die regte vorm enige plek op die blad geteken het. Moeilikheid kies wat geteken word en hoe streng die sterre is. Maklik: eenvoudige letters, getalle 0 tot 5 en basiese vorms (sirkel, vierkant, driehoek). Normaal: die hele alfabet, 0 tot 10 en gewone prentjies. Moeilik: ook kort woordjies, getalle tot 100 en ingewikkelde prentjies, met strenger punte. Herhaal-skryf wys drie skryflyne met een voorbeeld aan die begin van die eerste lyn; die kind skryf dit soveel keer as wat pas en druk dan die groen regmerkie. Elke poging kry 'n kolletjie (groen, geel of rooi) en die sterre is die gemiddeld. Hoofletters of kleinletters kan ook op die letterskerm gekies word. Reeks-musiek kies watter musiek speel wanneer die kind 10 keer na mekaar vol sterre kry (elke keer 'n ander snit uit die gekose groep); Geen speel net die vuurwerke sonder musiek.</p>`;
+function openPar(){$('#opts').innerHTML=profHtml()+OPTS.map(([k,l,vs])=>`<div class="opt"><b>${l}</b><div class="seg">${vs.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`).join('');
   $('#opts').querySelectorAll('button[data-pp]').forEach(b=>b.onclick=()=>{switchProf(b.dataset.pp);openPar()});
   $('#pname').oninput=e=>{const v=e.target.value.trim();curProf().name=v||'Kind';save();renderProfs();$('#opts').querySelectorAll('button[data-pp]').forEach(b=>{if(b.dataset.pp===PROF.cur)b.textContent=curProf().name})};
   $('#pname').onchange=()=>openPar();
@@ -543,7 +542,7 @@ if('serviceWorker' in navigator){
 }
 /* Self-update: the home-screen app on old iPads can keep running an old copy. On every open and every return to the app,
    compare this build with version.txt on the server; if they differ, drop the stored copy and load the new one. */
-(function(){var V='1912-1113',busy=false;
+(function(){var V='1912-1120',busy=false;
 function chk(){if(busy||!navigator.onLine&&navigator.onLine!==undefined)return;busy=true;
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').replace(/\s/g,'');busy=false;
     if(!t||t===V)return;var g='';try{g=sessionStorage.getItem('ll-upd')||''}catch(e){}if(g===t)return;try{sessionStorage.setItem('ll-upd',t)}catch(e){}
