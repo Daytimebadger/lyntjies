@@ -131,7 +131,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <body>
 <section id="home" class="scr">
   <div id="profs" hidden></div>
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1058</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1112</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -279,12 +279,12 @@ const TCOL=['#ff4f5e','#2fc764','#2f7bff','#9b5de5','#ff8a2b','#ffb000'];
 const EASYL='CHILOSTUVX'.split(''),COMBOS=['aa','ee','oo','uu','ie','oe','ou','ui','ei','eu','ng','sk','sl','sp','st','sw','kl','kr','gr','dr','tr','br','bl','vl','tjie'],WORDSAF=['ma','pa','ek','ja','nee','kat','son','bal','vis','hond','boom','huis','maan','sop'];
 function abcItems(lv,cs){const ls=(lv==='e'?EASYL:LET).map((L,i)=>{const g=cs(L);return{key:'g:'+g,glyph:g,col:TCOL[i%6],say:L}});
   return lv==='h'?ls.concat(COMBOS.concat(WORDSAF).map((w,i)=>({key:'g:'+cs(w),glyph:cs(w),col:TCOL[(i+2)%6],say:w}))):ls}
-/* The grown-up's own words (settings, per profile) come first in the letters section, exactly as typed. */
+/* The grown-up's own words (settings, per profile) come last in the letters section, exactly as typed. */
 function items(cat){
   const lv=S.level==='easy'?'e':S.level==='hard'?'h':'n',cs=t=>S.case==='upper'?t.toUpperCase():t.toLowerCase();
   const own=String(S.words||'').split(/[,\n;]+/).map(w=>w.trim().replace(/\s+/g,' ')).filter(w=>w&&w.length<=14).slice(0,40);
   const ownI=own.filter((w,i)=>own.indexOf(w)===i).map((w,i)=>({key:'w:'+w,glyph:w,col:TCOL[(i+4)%6],say:w,own:true}));
-  if(cat==='abc')return ownI.concat(abcItems(lv,cs));
+  if(cat==='abc')return abcItems(lv,cs).concat(ownI);
   if(cat==='123'){const ns=lv==='e'?[0,1,2,3,4,5]:lv==='n'?[...Array(11).keys()]:[...Array(21).keys()].concat([25,50,100]);
     return ns.map(n=>({key:'g:'+n,glyph:String(n),col:TCOL[n%6],n:n<=10?n:undefined,say:NUMW[n]||String(n)}))}
   return PICS.filter(p=>p.lv===lv);
@@ -509,7 +509,7 @@ function profHtml(){const one=PROF.list.length<2,cp=curProf();
   `<div class="pb"><button id="padd">+ Nuwe profiel</button>${one?'':`<button id="pdel">Verwyder ${esc(cp.name)}</button>`}</div>`+
   `<div class="opt"><b>Kleur</b><div class="seg wrap sw">${Object.keys(THEMES).map(k=>`<button data-k="theme" data-v="${k}" class="${S.theme===k?'on':''}" aria-label="${THEMES[k][0]}" style="background:linear-gradient(${THEMES[k][1]},${THEMES[k][2]})"></button>`).join('')}</div></div>`+
   `<div class="opt"><b>Eie woorde</b><textarea class="pn" id="pwords" rows="2" placeholder="bv. Mia, Ouma, hond" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${esc(S.words||'')}</textarea></div>`+
-  `<p style="margin:0 0 4px">Eie woorde (met kommas tussen) verskyn eerste by die letters, presies soos getik. Elke profiel het sy eie instellings, sterre en reeks. Die instellings hieronder is vir <b>${esc(cp.name)}</b>.</p>`}
+  `<p style="margin:0 0 4px">Eie woorde (met kommas tussen) verskyn aan die einde van die letters, presies soos getik. Elke profiel het sy eie instellings, sterre en reeks. Die instellings hieronder is vir <b>${esc(cp.name)}</b>.</p>`}
 function renderProfs(){const h=$('#profs');h.hidden=PROF.list.length<2;h.innerHTML=PROF.list.map(x=>`<button data-p="${x.id}" class="${x.id===PROF.cur?'on':''}">${esc(x.name)}</button>`).join('')}
 function switchProf(id){if(id===PROF.cur)return;save();PROF.cur=id;loadProf();save();pickStreak();renderProfs();applyTheme()}
 $('#profs').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-p]');if(b)switchProf(b.dataset.p)});
@@ -543,7 +543,7 @@ if('serviceWorker' in navigator){
 }
 /* Self-update: the home-screen app on old iPads can keep running an old copy. On every open and every return to the app,
    compare this build with version.txt on the server; if they differ, drop the stored copy and load the new one. */
-(function(){var V='1912-1058',busy=false;
+(function(){var V='1912-1112',busy=false;
 function chk(){if(busy||!navigator.onLine&&navigator.onLine!==undefined)return;busy=true;
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').replace(/\s/g,'');busy=false;
     if(!t||t===V)return;var g='';try{g=sessionStorage.getItem('ll-upd')||''}catch(e){}if(g===t)return;try{sessionStorage.setItem('ll-upd',t)}catch(e){}
