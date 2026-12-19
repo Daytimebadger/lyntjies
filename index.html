@@ -115,12 +115,20 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .card>*+*{margin-left:14px}.cats{grid-gap:24px}.grid{grid-gap:14px}
 #home .cats{margin-top:24px}
 }
+#profs{display:flex;flex-wrap:wrap;justify-content:center;max-width:900px;margin:0 0 22px}
+#profs button{margin:5px 6px;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.3);color:#fff;font:700 22px/1.1 Fredoka,sans-serif;box-shadow:0 3px 0 rgba(23,50,77,.15)}
+#profs button.on{background:#fff;color:#17324d}
+#par .seg.wrap{flex-wrap:wrap;flex:1 1 auto;justify-content:flex-end}
+#par input.pn{flex:1 1 140px;margin:3px 0 3px auto;max-width:240px;padding:9px 12px;border:2px solid #dfe8f2;border-radius:12px;font:600 16px system-ui,sans-serif;color:#17324d}
+#par .pb{display:flex;justify-content:space-between;padding:4px 0 10px}#par .pb button{background:none;font:600 14px system-ui,sans-serif;padding:8px 0;color:#2f7bff}#par .pb #pdel{color:#c0392b}
+.tile{position:relative}.tile svg.lp{position:absolute;top:8px;right:8px;width:30%;height:30%}
 </style>
 
 </head>
 <body>
 <section id="home" class="scr">
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1037</small>
+  <div id="profs" hidden></div>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1045</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -229,13 +237,35 @@ const PICS=[
  ['pear','#2fc764','M50 18C40 18 38 34 36 42C24 52 20 66 26 76C32 88 68 88 74 76C80 66 76 52 64 42C62 34 60 18 50 18Z M50 18V8','n'],
  ['rainbow','#ff8a2b','M10 76A40 40 0 0 1 90 76M30 76A20 20 0 0 1 70 76','n']
 ].map(([name,col,d,lv])=>({key:'p:'+name,name:AFN[name],col,d,lv,say:name,P:new Path2D(d)}));
+/* A small picture of an Afrikaans word for each letter (no common Afrikaans words start with C or Q). */
+const PBY={};PICS.forEach(p=>PBY[p.say]=p);
+const LPX={fiets:['#2f7bff',C(24,64,16)+C(76,64,16)+'M24 64L40 36H66L76 64M40 36L52 64H24M52 64L66 36M34 28H46M66 36L62 26H72'],
+ iglo:['#5ea8ff','M10 80A40 40 0 0 1 90 80Z M38 80V68A12 12 0 0 1 62 68V80 M17 62H83 M30 46H70 M50 40V62'],
+ jojo:['#ff4f5e',C(50,64,24)+C(50,64,8)+'M50 40V8'],
+ lepel:['#9b5de5','M50 10C38 10 34 22 34 32C34 42 42 48 50 48C58 48 66 42 66 32C66 22 62 10 50 10Z M50 48V92'],
+ nes:['#ff8a2b','M12 56C16 86 84 86 88 56Z M16 66C34 74 66 74 84 66 M38 56C30 56 30 36 38 36C46 36 46 56 38 56Z M62 56C54 56 54 34 62 34C70 34 70 56 62 56Z'],
+ oog:['#2f7bff','M8 50C28 22 72 22 92 50C72 78 28 78 8 50Z'+C(50,50,14)+C(50,50,5)],
+ xilofoon:['#ff4f8b','M14 32H26V84H14Z M32 36H44V80H32Z M50 40H62V76H50Z M68 44H80V72H68Z M60 24L86 10'+C(56,26,4)],
+ ys:['#5ea8ff','M22 36L50 22L78 36V68L50 82L22 68Z M22 36L50 50L78 36M50 50V82'],
+ zeppelin:['#9b5de5','M12 46C12 28 70 24 84 46C70 68 12 64 12 46Z M84 46L94 32V60Z M40 62V72H58V62']};
+const LW={A:'apple',B:'ball',D:'triangle',E:'duck',F:'fiets',G:'smiley face',H:'dog',I:'iglo',J:'jojo',K:'cat',L:'lepel',M:'moon',N:'nes',O:'oog',P:'pear',R:'rainbow',S:'sun',T:'tent',U:'owl',V:'fish',W:'cloud',X:'xilofoon',Y:'ys',Z:'zeppelin'};
+const letPic=it=>{if(!it||it.glyph==null||!/^[A-Za-z]$/.test(it.glyph))return null;const w=LW[it.glyph.toUpperCase()];if(!w)return null;return PBY[w]||(LPX[w]&&{d:LPX[w][1],col:LPX[w][0]})};
+const lpSvg=(it,cls)=>{const p=letPic(it);return p?`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><path d="${p.d}" fill="none" stroke="${p.col}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''};
 const picSvg=(p,col)=>`<svg class="pic" viewBox="0 0 100 100"><path d="${p.d}" fill="none" stroke="${col||p.col}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-let S={rep:false,case:'upper',mode:'trace',level:'normal',sound:true,voice:true,auto:true,music:'vivaldi'};
-let STARS={};
-let STREAK=0;try{STREAK=+localStorage.getItem('ll-streak')||0}catch(e){}
-try{Object.assign(S,JSON.parse(localStorage.getItem('ll-set')||'{}'));STARS=JSON.parse(localStorage.getItem('ll-stars-v3')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('ll-set',JSON.stringify(S));localStorage.setItem('ll-stars-v3',JSON.stringify(STARS));localStorage.setItem('ll-streak',String(STREAK))}catch(e){}};
+/* Profiles: each child has their own settings, stars and streak. The first profile ('p1') keeps the original storage keys,
+   so everything saved before profiles existed becomes that profile. Others use the same keys with '@<id>' added. */
+const DEF={rep:false,case:'upper',mode:'trace',level:'normal',sound:true,voice:true,auto:true,music:'vivaldi'};
+const S=Object.assign({},DEF);
+let STARS={},STREAK=0,PROF={list:[{id:'p1',name:'Kind 1'}],cur:'p1'};
+try{const p=JSON.parse(localStorage.getItem('ll-profiles')||'null');if(p&&p.list&&p.list.length){PROF=p;if(!PROF.list.some(x=>x.id===PROF.cur))PROF.cur=PROF.list[0].id}}catch(e){}
+const pk=(k,id)=>{id=id||PROF.cur;return id==='p1'?k:k+'@'+id};
+function loadProf(){for(const k in S)delete S[k];Object.assign(S,DEF);STARS={};STREAK=0;
+  try{Object.assign(S,JSON.parse(localStorage.getItem(pk('ll-set'))||'{}'));STARS=JSON.parse(localStorage.getItem(pk('ll-stars-v3'))||'{}')||{};STREAK=+localStorage.getItem(pk('ll-streak'))||0}catch(e){}}
+loadProf();
+const save=()=>{try{localStorage.setItem(pk('ll-set'),JSON.stringify(S));localStorage.setItem(pk('ll-stars-v3'),JSON.stringify(STARS));localStorage.setItem(pk('ll-streak'),String(STREAK));localStorage.setItem('ll-profiles',JSON.stringify(PROF))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const curProf=()=>PROF.list.filter(x=>x.id===PROF.cur)[0];
 const LEVEL={easy:{tol:{a:2.5,b:9},th:[.25,.45,.7]},normal:{tol:{a:1.5,b:5.5},th:[.22,.38,.55,.72,.88]},hard:{tol:{a:1,b:4.5},th:[.28,.45,.6,.75,.9]}};
 function lvl(){return LEVEL[S.level]||LEVEL.normal}
 const TCOL=['#ff4f5e','#2fc764','#2f7bff','#9b5de5','#ff8a2b','#ffb000'];
@@ -358,13 +388,13 @@ function show(id){for(const s of ['home','pick','play'])$('#'+s).hidden=s!==id;i
 $('#catpic').innerHTML=picSvg(PICS[0],'#fff').replace('stroke-width="8"','stroke-width="9"');
 document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{ac();SFX.pop();cat=b.dataset.cat;openGrid()});
 function openGrid(){list=items(cat);const g=$('#grid');$('#caseT').hidden=cat!=='abc';document.querySelectorAll('#caseT button').forEach(b=>b.classList.toggle('on',b.dataset.c===S.case));
-  g.innerHTML=list.map((it,i)=>{const st=STARS[S.level+':'+it.key]||0;return`<button class="tile" data-i="${i}" aria-label="${it.name||it.glyph}">${it.glyph!=null?`<span style="color:${it.col}${it.glyph.length>2?';font-size:.55em':it.glyph.length>1?';font-size:.8em':''}">${it.glyph}</span>`:picSvg(it)}<span class="st">${[...Array(lvl().th.length).keys()].map(k=>STAR(k<st)).join('')}</span></button>`}).join('');
+  g.innerHTML=list.map((it,i)=>{const st=STARS[S.level+':'+it.key]||0;return`<button class="tile" data-i="${i}" aria-label="${it.name||it.glyph}">${it.glyph!=null?`<span style="color:${it.col}${it.glyph.length>2?';font-size:.55em':it.glyph.length>1?';font-size:.8em':''}">${it.glyph}</span>`:picSvg(it)}${lpSvg(it,'lp')}<span class="st">${[...Array(lvl().th.length).keys()].map(k=>STAR(k<st)).join('')}</span></button>`}).join('');
   g.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{SFX.pop();start(+t.dataset.i)});show('pick')}
 document.querySelectorAll('#caseT button').forEach(b=>b.onclick=()=>{SFX.pop();S.case=b.dataset.c;save();openGrid()});
 document.querySelector('#pick .back').onclick=()=>{SFX.pop();show('home')};
 $('#toGrid').onclick=()=>{SFX.pop();openGrid()};
 function start(i){idx=(i+list.length)%list.length;cur=list[idx];strokes=[];locked=false;$('#fb').hidden=true;clearTimeout(autoT);
-  $('#chip').innerHTML=(cur.glyph!=null?`<span style="color:${cur.col}">${cur.glyph}</span>`:picSvg(cur))+(cur.n?`<span class="dots">${'<i></i>'.repeat(cur.n)}</span>`:'');
+  $('#chip').innerHTML=(cur.glyph!=null?`<span style="color:${cur.col}">${cur.glyph}</span>`+lpSvg(cur,'pic'):picSvg(cur))+(cur.n?`<span class="dots">${'<i></i>'.repeat(cur.n)}</span>`:'');
   show('play');clip('items/'+clipName(cur))}
 function prompt(){}
 
@@ -381,7 +411,8 @@ const paper=$('#paper'),gC=$('#guide'),iC=$('#ink'),fC=$('#fx'),gX=gC.getContext
 function layout(){if($('#play').hidden||!cur)return;const w=paper.clientWidth,h=paper.clientHeight;dpr=Math.min(2,window.devicePixelRatio||1);
   for(const c of [gC,iC,fC]){c.width=w*dpr;c.height=h*dpr;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
   if(S.rep)box={x:0,y:0,s:h};else{const s=Math.min(w,h)*.86;box={x:(w-s)/2,y:(h-s)/2,s}}drawGuide();drawInk()}
-const brushPx=()=>S.rep?box.s/3*.075:BRUSH*box.s;
+const BW={easy:1,normal:.75,hard:.6};/* drawn line: thinner on Normaal and Moeilik */
+const brushPx=()=>(S.rep?box.s/3*.075:BRUSH*box.s)*(BW[S.level]||1);
 function drawGuide(){const w=paper.clientWidth,h=paper.clientHeight;gX.clearRect(0,0,w,h);
   if(S.rep){/* repeat writing: three handwriting rows, a faint example at the start of each */
     const rh=h/3,bh=rh*.64;for(let r=0;r<3;r++){const top=r*rh+rh*.18,mid=r*rh+rh*.5,base=r*rh+rh*.82;
@@ -453,9 +484,25 @@ const stopHold=()=>{cancelAnimationFrame(holdT);gear.style.setProperty('--p',0)}
 const holdStart=e=>{e.preventDefault();holdS=performance.now();(function f(t){const p=Math.min(1,(t-holdS)/1500);gear.style.setProperty('--p',p);if(p>=1){stopHold();openPar()}else holdT=requestAnimationFrame(f)})(holdS)};gear.addEventListener(window.PointerEvent?'pointerdown':'touchstart',holdStart);
 (window.PointerEvent?['pointerup','pointerleave','pointercancel']:['touchend','touchcancel']).forEach(ev=>gear.addEventListener(ev,stopHold));
 const OPTS=[['sound','Klank',[[true,'Aan'],[false,'Stil']]],['level','Moeilikheid',[['easy','Maklik'],['normal','Normaal'],['hard','Moeilik']]],['mode','Tekenmodus',[['trace','Natrek'],['copy','Kopieer']]],['rep','Herhaal-skryf',[[false,'Af'],[true,'Aan']]],['case','Letters',[['upper','ABC'],['lower','abc']]],['auto','Kyk self na',[[true,'Aan'],[false,'Af']]],['music','Reeks-musiek',[['none','Geen'],['vivaldi','Vivaldi'],['bach','Bach'],['rock','Rock'],['pop','Pop']]]];
-function openPar(){$('#opts').innerHTML=OPTS.map(([k,l,vs])=>`<div class="opt"><b>${l}</b><div class="seg">${vs.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`).join('')+
+function profHtml(){const one=PROF.list.length<2,cp=curProf();
+  return `<div class="opt"><b>Profiel</b><div class="seg wrap">${PROF.list.map(x=>`<button data-pp="${x.id}" class="${x.id===PROF.cur?'on':''}">${esc(x.name)}</button>`).join('')}</div></div>`+
+  `<div class="opt"><b>Naam</b><input class="pn" id="pname" maxlength="16" autocomplete="off" autocorrect="off" value="${esc(cp.name)}"></div>`+
+  `<div class="pb"><button id="padd">+ Nuwe profiel</button>${one?'':`<button id="pdel">Verwyder ${esc(cp.name)}</button>`}</div>`+
+  `<p style="margin:0 0 4px">Elke profiel het sy eie instellings, sterre en reeks. Die instellings hieronder is vir <b>${esc(cp.name)}</b>.</p>`}
+function renderProfs(){const h=$('#profs');h.hidden=PROF.list.length<2;h.innerHTML=PROF.list.map(x=>`<button data-p="${x.id}" class="${x.id===PROF.cur?'on':''}">${esc(x.name)}</button>`).join('')}
+function switchProf(id){if(id===PROF.cur)return;save();PROF.cur=id;loadProf();save();pickStreak();renderProfs()}
+$('#profs').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-p]');if(b)switchProf(b.dataset.p)});
+renderProfs();
+function openPar(){$('#opts').innerHTML=profHtml()+OPTS.map(([k,l,vs])=>`<div class="opt"><b>${l}</b><div class="seg">${vs.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`).join('')+
   `<p style="margin-top:10px">Natrek wys 'n dowwe gidsvorm om oor te teken. Kopieer wys 'n klein voorbeeld in die hoek en kyk of die kind die regte vorm enige plek op die blad geteken het. Moeilikheid kies wat geteken word en hoe streng die sterre is. Maklik: eenvoudige letters, getalle 0 tot 5 en basiese vorms (sirkel, vierkant, driehoek). Normaal: die hele alfabet, 0 tot 10 en gewone prentjies. Moeilik: ook kort woordjies, getalle tot 100 en ingewikkelde prentjies, met strenger punte. Herhaal-skryf wys drie skryflyne met een voorbeeld aan die begin van die eerste lyn; die kind skryf dit soveel keer as wat pas en druk dan die groen regmerkie. Elke poging kry 'n kolletjie (groen, geel of rooi) en die sterre is die gemiddeld. Hoofletters of kleinletters kan ook op die letterskerm gekies word. Reeks-musiek kies watter musiek speel wanneer die kind 10 keer na mekaar vol sterre kry (elke keer 'n ander snit uit die gekose groep); Geen speel net die vuurwerke sonder musiek.</p>`;
-  $('#opts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;S[k]=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;save();if(k==='music')pickStreak();openPar()});
+  $('#opts').querySelectorAll('button[data-pp]').forEach(b=>b.onclick=()=>{switchProf(b.dataset.pp);openPar()});
+  $('#pname').oninput=e=>{const v=e.target.value.trim();curProf().name=v||'Kind';save();renderProfs();$('#opts').querySelectorAll('button[data-pp]').forEach(b=>{if(b.dataset.pp===PROF.cur)b.textContent=curProf().name})};
+  $('#pname').onchange=()=>openPar();
+  $('#padd').onclick=()=>{let n=PROF.list.length+1;while(PROF.list.some(x=>x.name==='Kind '+n))n++;const id='p'+Date.now().toString(36);PROF.list.push({id,name:'Kind '+n});save();PROF.cur=id;loadProf();save();pickStreak();renderProfs();openPar();setTimeout(()=>{const i=$('#pname');if(i){i.focus();i.select()}},50)};
+  const del=$('#pdel');if(del)del.onclick=()=>{if(!del.dataset.c){del.dataset.c=1;del.textContent='Tik weer om '+curProf().name+' te verwyder';return}
+    const id=PROF.cur;try{['ll-set','ll-stars-v3','ll-streak'].forEach(k=>localStorage.removeItem(pk(k,id)))}catch(e){}
+    PROF.list=PROF.list.filter(x=>x.id!==id);PROF.cur=PROF.list[0].id;loadProf();save();pickStreak();renderProfs();openPar()};
+  $('#opts').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;S[k]=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;save();if(k==='music')pickStreak();openPar()});
   $('#reset').textContent='Vee alle sterre uit';$('#par').hidden=false}
 $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){STARS={};save();b.textContent='Sterre uitgevee';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Tik weer om al die sterre uit te vee'}};
 const closePar=()=>{$('#par').hidden=true;$('#reset').removeAttribute('data-c')};$('#pdone').onclick=closePar;$('#pdone2').onclick=closePar;
@@ -474,7 +521,7 @@ if('serviceWorker' in navigator){
 }
 /* Self-update: the home-screen app on old iPads can keep running an old copy. On every open and every return to the app,
    compare this build with version.txt on the server; if they differ, drop the stored copy and load the new one. */
-(function(){var V='1912-1037',busy=false;
+(function(){var V='1912-1045',busy=false;
 function chk(){if(busy||!navigator.onLine&&navigator.onLine!==undefined)return;busy=true;
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').replace(/\s/g,'');busy=false;
     if(!t||t===V)return;var g='';try{g=sessionStorage.getItem('ll-upd')||''}catch(e){}if(g===t)return;try{sessionStorage.setItem('ll-upd',t)}catch(e){}
