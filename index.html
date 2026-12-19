@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </head>
 <body>
 <section id="home" class="scr">
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">0412-1714</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1031</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -166,7 +166,7 @@ const STAR=(on)=>`<svg viewBox="0 0 24 24" class="${on?'f':''}"><path d="M12 2.5
 const LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
 const C=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
-const AFN={"sun": "son", "house": "huis", "heart": "hart", "star": "ster", "ball": "bal", "smiley face": "glimlag", "tree": "boom", "flower": "blom", "fish": "vis", "cat": "kat", "car": "motor", "moon": "maan", "balloon": "ballon", "boat": "boot", "cloud": "wolk", "circle": "sirkel", "square": "vierkant", "triangle": "driehoek", "cross": "kruis", "wave": "golf", "butterfly": "skoenlapper", "rocket": "vuurpyl", "snail": "slak", "umbrella": "sambreel", "chimney house": "huis met skoorsteen"};document.documentElement.lang='af';
+const AFN={"sun": "son", "house": "huis", "heart": "hart", "star": "ster", "ball": "bal", "smiley face": "glimlag", "tree": "boom", "flower": "blom", "fish": "vis", "cat": "kat", "car": "motor", "moon": "maan", "balloon": "ballon", "boat": "boot", "cloud": "wolk", "circle": "sirkel", "square": "vierkant", "triangle": "driehoek", "cross": "kruis", "wave": "golf", "butterfly": "skoenlapper", "rocket": "vuurpyl", "snail": "slak", "umbrella": "sambreel", "chimney house": "huis met skoorsteen", "hut": "rondawel", "castle": "kasteel", "tent": "tent", "flats": "woonstel", "cactus": "kaktus", "leaf": "blaar", "tulip": "tulp", "mushroom": "sampioen", "apple": "appel", "dog": "hond", "bird": "voël", "duck": "eend", "rabbit": "haas", "turtle": "skilpad", "mouse": "muis", "owl": "uil", "pig": "vark", "snake": "slang"};document.documentElement.lang='af';
 const PICS=[
  ['sun','#ffb000',C(50,50,18)+'M50 8V22M50 78V92M8 50H22M78 50H92M21 21L30 30M70 70L79 79M79 21L70 30M30 70L21 79','n'],
  ['house','#ff4f5e','M18 48L50 18L82 48M26 41V84H74V41M43 84V62H57V84','n'],
@@ -192,7 +192,25 @@ const PICS=[
  ['rocket','#ff4f5e','M50 8C64 20 66 44 62 70H38C34 44 36 20 50 8ZM38 54L24 74L38 70M62 54L76 74L62 70M44 70L50 88L56 70'+C(50,36,7),'h'],
  ['snail','#ff8a2b','M58 70C36 72 28 50 38 38C48 26 68 32 66 48C64 60 50 60 48 50M14 72H80C88 72 90 62 86 56M86 56L82 42M86 56L92 44','h'],
  ['umbrella','#9b5de5','M12 52C16 24 84 24 88 52C80 46 72 46 64 52C58 46 42 46 36 52C28 46 20 46 12 52ZM50 52V82C50 90 40 90 40 82','h'],
- ['chimney house','#ff4f5e','M14 48L50 18L86 48M22 41V84H78V41M43 84V64H57V84M28 50H38V60H28ZM62 50H72V60H62ZM64 33V20H72V40','h']
+ ['chimney house','#ff4f5e','M14 48L50 18L86 48M22 41V84H78V41M43 84V64H57V84M28 50H38V60H28ZM62 50H72V60H62ZM64 33V20H72V40','h'],
+ ['hut','#ff8a2b','M18 48L50 16L82 48Z M24 48V86H76V48 M42 86V68C42 58 58 58 58 68V86','h'],
+ ['castle','#9b5de5','M18 86V30H30V40H44V30H56V40H70V30H82V86Z M42 86V70C42 60 58 60 58 70V86','h'],
+ ['tent','#2fc764','M10 84L50 18L90 84Z M40 84L50 56L60 84','h'],
+ ['flats','#2f7bff','M24 90V10H76V90Z M34 24H46V40H34Z M54 24H66V40H54Z M42 90V62H58V90','h'],
+ ['cactus','#2fc764','M42 86V24C42 12 58 12 58 24V86 M42 60H32C26 60 24 56 24 50V36 M58 52H68C74 52 76 48 76 42V30 M28 86H72','h'],
+ ['leaf','#2fc764','M50 92V72 M50 72C20 62 18 30 50 10C82 30 80 62 50 72Z M50 72V28','h'],
+ ['tulip','#ff4f8b','M34 20L42 34L50 18L58 34L66 20V40C66 52 58 58 50 58C42 58 34 52 34 40Z M50 58V92 M50 80C42 72 32 70 26 72 M50 74C58 66 68 64 74 66','h'],
+ ['mushroom','#ff4f5e','M12 54C12 18 88 18 88 54Z M38 54V80C38 90 62 90 62 80V54','h'],
+ ['apple','#ff4f5e','M50 30C40 22 18 24 20 50C22 74 38 88 50 82C62 88 78 74 80 50C82 24 60 22 50 30Z M50 30V14 M52 20C58 12 68 12 74 16C68 22 58 24 52 20','h'],
+ ['dog','#ff8a2b',C(50,56,22)+'M34 40C20 28 4 44 12 62C16 70 24 70 28 62M66 40C80 28 96 44 88 62C84 70 76 70 72 62'+C(41,50,3)+C(59,50,3)+'M44 64L50 70L56 64','h'],
+ ['bird','#2f7bff','M18 62C18 46 36 40 52 46C56 34 74 32 78 44L90 48L78 53C76 68 62 76 44 76C30 76 18 70 18 62Z M34 58C44 66 54 64 58 56 M40 76V88 M52 76V88'+C(68,44,3),'h'],
+ ['duck','#ffb000','M14 58C14 48 40 46 52 54C50 40 54 28 66 28C76 28 80 36 78 44L92 46L80 52C82 70 64 82 44 82C26 82 14 72 14 58Z M30 62C40 72 54 68 58 60'+C(68,38,3),'h'],
+ ['rabbit','#9b5de5',C(50,66,20)+'M40 48C28 32 26 8 35 8C44 8 46 30 45 47M60 48C72 32 74 8 65 8C56 8 54 30 55 47'+C(42,62,3)+C(58,62,3)+'M45 73L50 77L55 73','h'],
+ ['turtle','#2fc764','M16 64C16 34 72 34 72 64Z M16 64H72 M72 58C78 48 92 50 92 60C92 66 84 68 76 64 M26 64V76M62 64V76 M30 52L44 40L58 52L44 64Z','h'],
+ ['mouse','#9b5de5','M14 72C14 48 54 40 72 58L88 66L72 72Z M14 72C4 72 4 58 12 56'+C(52,42,8),'h'],
+ ['owl','#ff8a2b','M28 86C18 60 22 26 34 16L42 28H58L66 16C78 26 82 60 72 86Z'+C(40,44,8)+C(60,44,8)+'M46 56L50 64L54 56','h'],
+ ['pig','#ff4f8b',C(50,54,30)+C(50,66,10)+C(38,42,3)+C(62,42,3)+'M30 30L22 12L42 24M70 30L78 12L58 24','h'],
+ ['snake','#2fc764','M8 78C26 78 26 56 44 56C62 56 62 78 76 78'+C(82,70,9),'h']
 ].map(([name,col,d,lv])=>({key:'p:'+name,name:AFN[name],col,d,lv,say:name,P:new Path2D(d)}));
 const picSvg=(p,col)=>`<svg class="pic" viewBox="0 0 100 100"><path d="${p.d}" fill="none" stroke="${col||p.col}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -205,11 +223,11 @@ const LEVEL={easy:{tol:{a:2.5,b:9},th:[.25,.45,.7]},normal:{tol:{a:1.5,b:5.5},th
 function lvl(){return LEVEL[S.level]||LEVEL.normal}
 const TCOL=['#ff4f5e','#2fc764','#2f7bff','#9b5de5','#ff8a2b','#ffb000'];
 
-const EASYL='CHILOSTUVX'.split(''),WORDSAF=['ma','pa','ek','ja','nee','kat','son','bal','vis','hond','boom','huis','maan','sop'];
+const EASYL='CHILOSTUVX'.split(''),COMBOS=['aa','ee','oo','uu','ie','oe','ou','ui','ei','eu','ng','sk','sl','sp','st','sw','kl','kr','gr','dr','tr','br','bl','vl','tjie'],WORDSAF=['ma','pa','ek','ja','nee','kat','son','bal','vis','hond','boom','huis','maan','sop'];
 function items(cat){
   const lv=S.level==='easy'?'e':S.level==='hard'?'h':'n',cs=t=>S.case==='upper'?t.toUpperCase():t.toLowerCase();
   if(cat==='abc'){const ls=(lv==='e'?EASYL:LET).map((L,i)=>{const g=cs(L);return{key:'g:'+g,glyph:g,col:TCOL[i%6],say:L}});
-    return lv==='h'?ls.concat(WORDSAF.map((w,i)=>({key:'g:'+cs(w),glyph:cs(w),col:TCOL[(i+2)%6],say:w}))):ls}
+    return lv==='h'?ls.concat(COMBOS.concat(WORDSAF).map((w,i)=>({key:'g:'+cs(w),glyph:cs(w),col:TCOL[(i+2)%6],say:w}))):ls}
   if(cat==='123'){const ns=lv==='e'?[0,1,2,3,4,5]:lv==='n'?[...Array(11).keys()]:[...Array(21).keys()].concat([25,50,100]);
     return ns.map(n=>({key:'g:'+n,glyph:String(n),col:TCOL[n%6],n:n<=10?n:undefined,say:NUMW[n]||String(n)}))}
   return PICS.filter(p=>p.lv===lv);
@@ -439,7 +457,7 @@ if('serviceWorker' in navigator){
 }
 /* Self-update: the home-screen app on old iPads can keep running an old copy. On every open and every return to the app,
    compare this build with version.txt on the server; if they differ, drop the stored copy and load the new one. */
-(function(){var V='0412-1714',busy=false;
+(function(){var V='1912-1031',busy=false;
 function chk(){if(busy||!navigator.onLine&&navigator.onLine!==undefined)return;busy=true;
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').replace(/\s/g,'');busy=false;
     if(!t||t===V)return;var g='';try{g=sessionStorage.getItem('ll-upd')||''}catch(e){}if(g===t)return;try{sessionStorage.setItem('ll-upd',t)}catch(e){}
