@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </head>
 <body>
 <section id="home" class="scr">
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1031</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1037</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -166,7 +166,7 @@ const STAR=(on)=>`<svg viewBox="0 0 24 24" class="${on?'f':''}"><path d="M12 2.5
 const LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
 const C=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
-const AFN={"sun": "son", "house": "huis", "heart": "hart", "star": "ster", "ball": "bal", "smiley face": "glimlag", "tree": "boom", "flower": "blom", "fish": "vis", "cat": "kat", "car": "motor", "moon": "maan", "balloon": "ballon", "boat": "boot", "cloud": "wolk", "circle": "sirkel", "square": "vierkant", "triangle": "driehoek", "cross": "kruis", "wave": "golf", "butterfly": "skoenlapper", "rocket": "vuurpyl", "snail": "slak", "umbrella": "sambreel", "chimney house": "huis met skoorsteen", "hut": "rondawel", "castle": "kasteel", "tent": "tent", "flats": "woonstel", "cactus": "kaktus", "leaf": "blaar", "tulip": "tulp", "mushroom": "sampioen", "apple": "appel", "dog": "hond", "bird": "voël", "duck": "eend", "rabbit": "haas", "turtle": "skilpad", "mouse": "muis", "owl": "uil", "pig": "vark", "snake": "slang"};document.documentElement.lang='af';
+const AFN={"sun": "son", "house": "huis", "heart": "hart", "star": "ster", "ball": "bal", "smiley face": "glimlag", "tree": "boom", "flower": "blom", "fish": "vis", "cat": "kat", "car": "motor", "moon": "maan", "balloon": "ballon", "boat": "boot", "cloud": "wolk", "circle": "sirkel", "square": "vierkant", "triangle": "driehoek", "cross": "kruis", "wave": "golf", "butterfly": "skoenlapper", "rocket": "vuurpyl", "snail": "slak", "umbrella": "sambreel", "chimney house": "huis met skoorsteen", "hut": "rondawel", "castle": "kasteel", "tent": "tent", "flats": "woonstel", "cactus": "kaktus", "leaf": "blaar", "tulip": "tulp", "mushroom": "sampioen", "apple": "appel", "dog": "hond", "bird": "voël", "duck": "eend", "rabbit": "haas", "turtle": "skilpad", "mouse": "muis", "owl": "uil", "pig": "vark", "snake": "slang", "rectangle": "reghoek", "diamond": "ruit", "oval": "ovaal", "zigzag": "sigsag", "semicircle": "halfsirkel", "egg": "eier", "arrow": "pyl", "lines": "strepe", "spiral": "spiraal", "pentagon": "vyfhoek", "lightning": "weerlig", "kite": "vlieër", "ice cream": "roomys", "lollipop": "suigstokkie", "cup": "koppie", "pear": "peer", "rainbow": "reënboog"};document.documentElement.lang='af';
 const PICS=[
  ['sun','#ffb000',C(50,50,18)+'M50 8V22M50 78V92M8 50H22M78 50H92M21 21L30 30M70 70L79 79M79 21L70 30M30 70L21 79','n'],
  ['house','#ff4f5e','M18 48L50 18L82 48M26 41V84H74V41M43 84V62H57V84','n'],
@@ -210,7 +210,24 @@ const PICS=[
  ['mouse','#9b5de5','M14 72C14 48 54 40 72 58L88 66L72 72Z M14 72C4 72 4 58 12 56'+C(52,42,8),'h'],
  ['owl','#ff8a2b','M28 86C18 60 22 26 34 16L42 28H58L66 16C78 26 82 60 72 86Z'+C(40,44,8)+C(60,44,8)+'M46 56L50 64L54 56','h'],
  ['pig','#ff4f8b',C(50,54,30)+C(50,66,10)+C(38,42,3)+C(62,42,3)+'M30 30L22 12L42 24M70 30L78 12L58 24','h'],
- ['snake','#2fc764','M8 78C26 78 26 56 44 56C62 56 62 78 76 78'+C(82,70,9),'h']
+ ['snake','#2fc764','M8 78C26 78 26 56 44 56C62 56 62 78 76 78'+C(82,70,9),'h'],
+ ['rectangle','#ff4f5e','M12 30H88V70H12Z','e'],
+ ['diamond','#2f7bff','M50 10L84 50L50 90L16 50Z','e'],
+ ['oval','#9b5de5','M50 22C76 22 90 34 90 50C90 66 76 78 50 78C24 78 10 66 10 50C10 34 24 22 50 22Z','e'],
+ ['zigzag','#ff8a2b','M10 70L26 30L42 70L58 30L74 70L90 30','e'],
+ ['semicircle','#ffb000','M14 66A36 36 0 0 1 86 66Z','e'],
+ ['egg','#ff8a2b','M50 12C30 12 20 44 20 60C20 78 34 88 50 88C66 88 80 78 80 60C80 44 70 12 50 12Z','e'],
+ ['arrow','#2fc764','M12 50H86M62 26L86 50L62 74','e'],
+ ['lines','#5ea8ff','M16 26H84M16 50H84M16 74H84','e'],
+ ['spiral','#9b5de5','M50 50C58 50 58 62 50 62C38 62 36 44 46 38C60 30 74 44 70 58C66 74 46 80 34 72C18 62 20 36 34 26C48 16 70 18 80 30','n'],
+ ['pentagon','#2fc764','M50 12L88 40L74 86H26L12 40Z','n'],
+ ['lightning','#ffb000','M58 8L24 54H48L40 92L78 42H54Z','n'],
+ ['kite','#ff4f5e','M50 8L76 38L50 70L24 38Z M24 38H76 M50 8V70 M50 70C42 78 58 84 50 92','n'],
+ ['ice cream','#ff4f8b','M30 46C30 20 70 20 70 46Z M30 46L50 90L70 46','n'],
+ ['lollipop','#9b5de5',C(50,34,24)+'M50 58V92','n'],
+ ['cup','#2f7bff','M22 30H70V70C70 82 62 86 46 86C30 86 22 82 22 70Z M70 40C86 40 86 62 70 62','n'],
+ ['pear','#2fc764','M50 18C40 18 38 34 36 42C24 52 20 66 26 76C32 88 68 88 74 76C80 66 76 52 64 42C62 34 60 18 50 18Z M50 18V8','n'],
+ ['rainbow','#ff8a2b','M10 76A40 40 0 0 1 90 76M30 76A20 20 0 0 1 70 76','n']
 ].map(([name,col,d,lv])=>({key:'p:'+name,name:AFN[name],col,d,lv,say:name,P:new Path2D(d)}));
 const picSvg=(p,col)=>`<svg class="pic" viewBox="0 0 100 100"><path d="${p.d}" fill="none" stroke="${col||p.col}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -457,7 +474,7 @@ if('serviceWorker' in navigator){
 }
 /* Self-update: the home-screen app on old iPads can keep running an old copy. On every open and every return to the app,
    compare this build with version.txt on the server; if they differ, drop the stored copy and load the new one. */
-(function(){var V='1912-1031',busy=false;
+(function(){var V='1912-1037',busy=false;
 function chk(){if(busy||!navigator.onLine&&navigator.onLine!==undefined)return;busy=true;
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').replace(/\s/g,'');busy=false;
     if(!t||t===V)return;var g='';try{g=sessionStorage.getItem('ll-upd')||''}catch(e){}if(g===t)return;try{sessionStorage.setItem('ll-upd',t)}catch(e){}
