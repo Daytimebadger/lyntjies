@@ -152,7 +152,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <body>
 <section id="home" class="scr">
   <div id="profs" hidden></div>
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1122</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-2010</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -279,7 +279,7 @@ const picSvg=(p,col)=>`<svg class="pic" viewBox="0 0 100 100"><path d="${p.d}" f
 
 /* Profiles: each child has their own settings, stars and streak. The first profile ('p1') keeps the original storage keys,
    so everything saved before profiles existed becomes that profile. Others use the same keys with '@<id>' added. */
-const DEF={rep:false,case:'upper',mode:'trace',level:'normal',sound:true,voice:true,auto:true,music:'vivaldi',theme:'blue',words:''};
+const DEF={rep:false,case:'upper',mode:'trace',level:'normal',sound:true,voice:true,auto:true,music:'vivaldi',theme:'blue',words:'',slen:10};
 const S=Object.assign({},DEF);
 let STARS={},STREAK=0,PROF={list:[{id:'p1',name:'Kind 1'}],cur:'p1'};
 try{const p=JSON.parse(localStorage.getItem('ll-profiles')||'null');if(p&&p.list&&p.list.length){PROF=p;if(!PROF.list.some(x=>x.id===PROF.cur))PROF.cur=PROF.list[0].id}}catch(e){}
@@ -298,22 +298,29 @@ function lvl(){return LEVEL[S.level]||LEVEL.normal}
 const TCOL=['#ff4f5e','#2fc764','#2f7bff','#9b5de5','#ff8a2b','#ffb000'];
 
 const EASYL='CHILOSTUVX'.split(''),COMBOS=['aa','ee','oo','uu','ie','oe','ou','ui','ei','eu','ng','sk','sl','sp','st','sw','kl','kr','gr','dr','tr','br','bl','vl','tjie'],WORDSAF=['ma','pa','ek','ja','nee','kat','son','bal','vis','hond','boom','huis','maan','sop'];
-function abcItems(lv,cs){const ls=(lv==='e'?EASYL:LET).map((L,i)=>{const g=cs(L);return{key:'g:'+g,glyph:g,col:TCOL[i%6],say:L}});
+function abcItems(lv,cs){const ls=LET.map((L,i)=>{const g=cs(L);return{key:'g:'+g,glyph:g,col:TCOL[i%6],say:L}});
   return lv==='h'?ls.concat(COMBOS.concat(WORDSAF).map((w,i)=>({key:'g:'+cs(w),glyph:cs(w),col:TCOL[(i+2)%6],say:w}))):ls}
 /* The grown-up's own words (settings, per profile) come last in the letters section, exactly as typed. */
 function items(cat){
   const lv=S.level==='easy'?'e':S.level==='hard'?'h':'n',cs=t=>S.case==='upper'?t.toUpperCase():t.toLowerCase();
   const own=String(S.words||'').split(/[,\n;]+/).map(w=>w.trim().replace(/\s+/g,' ')).filter(w=>w&&w.length<=14).slice(0,40);
   const ownI=own.filter((w,i)=>own.indexOf(w)===i).map((w,i)=>({key:'w:'+w,glyph:w,col:TCOL[(i+4)%6],say:w,own:true}));
-  if(cat==='abc')return abcItems(lv,cs).concat(ownI);
-  if(cat==='123'){const ns=lv==='e'?[0,1,2,3,4,5]:lv==='n'?[...Array(11).keys()]:[...Array(21).keys()].concat([25,50,100]);
+  if(cat==='abc')return lv==='e'?abcItems(lv,cs):abcItems(lv,cs).concat(ownI);
+  if(cat==='123'){const ns=lv!=='h'?[...Array(11).keys()]:[...Array(21).keys()].concat([25,50,100]);
     return ns.map(n=>({key:'g:'+n,glyph:String(n),col:TCOL[n%6],n:n<=10?n:undefined,say:NUMW[n]||String(n)}))}
   return PICS.filter(p=>p.lv===lv);
 }
 
 /* ---------- sound & voice ---------- */
 let AC;
-function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}return AC}
+/* iOS: sound only starts after a real tap, and after the app was in the background the audio is 'interrupted' until resumed.
+   Every tap (touchend/click) resumes it and plays a silent blip, which is what unlocks Web Audio on iPhone and iPad.
+   On iOS 17+ the 'playback' session also lets the music play when the iPhone's silent switch is on. */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function unlockAudio(){const a=ac();if(!a)return;try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}}
+['touchend','click'].forEach(ev=>document.addEventListener(ev,unlockAudio,true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC)ac()});
 const SFX={pop(){},win(){},star(){},oops(){},swish(){}};
 /* Recorded clips only. audio/clips.json lists the files in audio/; every listed clip is loaded once into memory
    (and kept offline by sw.js), then played through Web Audio so it starts instantly, even after the auto-check. */
@@ -491,10 +498,10 @@ if(window.ResizeObserver)new ResizeObserver(layout).observe(paper);else{addEvent
 function check(auto){if(locked||!strokes.length||(auto&&S.rep))return;const r=score();
   if(auto===true&&(S.mode==='trace'?r.cov<.35:r.nI<12)){autoT=setTimeout(()=>check('late'),3500);return}
   const th=lvl().th;let st=r.like?0:th.filter(t=>r.s>=t).length;
-  const full=st===th.length;STREAK=full?STREAK+1:0;const big=full&&STREAK%10===0;
+  const full=st===th.length;STREAK=full?STREAK+1:0;const SL=+S.slen||10,big=full&&STREAK%SL===0;
   locked=true;const sk=S.level+':'+cur.key;if(st>(STARS[sk]||0))STARS[sk]=st;save()
   const fb=$('#fb');
-  fb.innerHTML=`<div class="card">${r.like?`<div class="like wob">${r.like.glyph!=null?glyphHtml(r.like):picSvg(r.like)}<span style="font:700 56px/1 Fredoka,sans-serif;color:#9fb3d1">?</span></div>`:`<div class="sc"><div class="bigst ${st?'':'wob'}">${[...Array(lvl().th.length).keys()].map(k=>STAR(k<st)).join('')}</div><div class="streak${big?' big':''}">${[...Array(10).keys()].map(k=>`<i class="${k<(big?10:STREAK%10)?'on':''}"></i>`).join('')}</div></div>`}
+  fb.innerHTML=`<div class="card">${r.like?`<div class="like wob">${r.like.glyph!=null?glyphHtml(r.like):picSvg(r.like)}<span style="font:700 56px/1 Fredoka,sans-serif;color:#9fb3d1">?</span></div>`:`<div class="sc"><div class="bigst ${st?'':'wob'}">${[...Array(lvl().th.length).keys()].map(k=>STAR(k<st)).join('')}</div><div class="streak${big?' big':''}">${[...Array(SL).keys()].map(k=>`<i class="${k<(big?SL:STREAK%SL)?'on':''}"></i>`).join('')}</div></div>`}
     <div class="row"><button class="btn re ${st?'':'pulse'}" aria-label="Probeer weer"><svg viewBox="0 0 24 24" fill="none" stroke="#17324d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>${st?`<button class="btn go pulse" aria-label="Volgende"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>`:''}</div></div>`;
   fb.className=S.rep?'rp':'';fb.hidden=false;
   if(r.at){const h=paper.clientHeight;for(const g of r.at){const x=(g.x0+g.x1)/2*h,y=(g.r+.82)/3*h+h/3*.09;gX.fillStyle=g.s>=th[Math.floor(th.length/2)]?'#2fc764':g.s>=th[0]?'#ffb000':'#ff4f5e';gX.beginPath();gX.arc(x,y,Math.max(5,h*.012),0,6.283);gX.fill()}}
@@ -523,7 +530,7 @@ let holdT=0,holdS=0;const gear=$('#gear');
 const stopHold=()=>{cancelAnimationFrame(holdT);gear.style.setProperty('--p',0)};
 const holdStart=e=>{e.preventDefault();holdS=performance.now();(function f(t){const p=Math.min(1,(t-holdS)/1500);gear.style.setProperty('--p',p);if(p>=1){stopHold();openPar()}else holdT=requestAnimationFrame(f)})(holdS)};gear.addEventListener(window.PointerEvent?'pointerdown':'touchstart',holdStart);
 (window.PointerEvent?['pointerup','pointerleave','pointercancel']:['touchend','touchcancel']).forEach(ev=>gear.addEventListener(ev,stopHold));
-const OPTS=[['sound','Klank',[[true,'Aan'],[false,'Stil']]],['level','Moeilikheid',[['easy','Maklik'],['normal','Normaal'],['hard','Moeilik']]],['mode','Tekenmodus',[['trace','Natrek'],['copy','Kopieer']]],['rep','Herhaal-skryf',[[false,'Af'],[true,'Aan']]],['case','Letters',[['upper','ABC'],['lower','abc']]],['auto','Kyk self na',[[true,'Aan'],[false,'Af']]],['music','Reeks-musiek',[['none','Geen'],['vivaldi','Vivaldi'],['bach','Bach'],['rock','Rock'],['pop','Pop']]]];
+const OPTS=[['sound','Klank',[[true,'Aan'],[false,'Stil']]],['level','Moeilikheid',[['easy','Maklik'],['normal','Normaal'],['hard','Moeilik']]],['mode','Tekenmodus',[['trace','Natrek'],['copy','Kopieer']]],['rep','Herhaal-skryf',[[false,'Af'],[true,'Aan']]],['case','Letters',[['upper','ABC'],['lower','abc']]],['auto','Kyk self na',[[true,'Aan'],[false,'Af']]],['music','Reeks-musiek',[['none','Geen'],['vivaldi','Vivaldi'],['bach','Bach'],['rock','Rock'],['pop','Pop']]],['slen','Reeks-lengte',[[3,'3'],[5,'5'],[10,'10'],[15,'15']]]];
 function profHtml(){const one=PROF.list.length<2,cp=curProf();
   return `<div class="opt"><b>Profiel</b><div class="seg wrap">${PROF.list.map(x=>`<button data-pp="${x.id}" class="${x.id===PROF.cur?'on':''}">${esc(x.name)}</button>`).join('')}</div></div>`+
   `<div class="opt"><b>Naam</b><input class="pn" id="pname" maxlength="16" autocomplete="off" autocorrect="off" value="${esc(cp.name)}"></div>`+
@@ -563,7 +570,7 @@ if('serviceWorker' in navigator){
 }
 /* Self-update: the home-screen app on old iPads can keep running an old copy. On every open and every return to the app,
    compare this build with version.txt on the server; if they differ, drop the stored copy and load the new one. */
-(function(){var V='1912-1122',busy=false;
+(function(){var V='1912-2010',busy=false;
 function chk(){if(busy||!navigator.onLine&&navigator.onLine!==undefined)return;busy=true;
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').replace(/\s/g,'');busy=false;
     if(!t||t===V)return;var g='';try{g=sessionStorage.getItem('ll-upd')||''}catch(e){}if(g===t)return;try{sessionStorage.setItem('ll-upd',t)}catch(e){}
