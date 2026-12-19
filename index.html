@@ -118,17 +118,20 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #profs{display:flex;flex-wrap:wrap;justify-content:center;max-width:900px;margin:0 0 22px}
 #profs button{margin:5px 6px;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.3);color:#fff;font:700 22px/1.1 Fredoka,sans-serif;box-shadow:0 3px 0 rgba(23,50,77,.15)}
 #profs button.on{background:#fff;color:#17324d}
-#par .seg.wrap{flex-wrap:wrap;flex:1 1 auto;justify-content:flex-end}
+#par .seg.wrap{flex-wrap:wrap;flex:0 1 auto;justify-content:flex-end}
 #par input.pn{flex:1 1 140px;margin:3px 0 3px auto;max-width:240px;padding:9px 12px;border:2px solid #dfe8f2;border-radius:12px;font:600 16px system-ui,sans-serif;color:#17324d}
 #par .pb{display:flex;justify-content:space-between;padding:4px 0 10px}#par .pb button{background:none;font:600 14px system-ui,sans-serif;padding:8px 0;color:#2f7bff}#par .pb #pdel{color:#c0392b}
 .tile{position:relative}.tile svg.lp{position:absolute;top:8px;right:8px;width:30%;height:30%}
+#par .seg.sw button{width:38px;height:38px;margin:3px;border-radius:50%;padding:0;border:3px solid #fff}#par .seg.sw button.on{border-color:#17324d;background-clip:padding-box}
+#par textarea.pn{max-width:260px;resize:vertical;font:600 15px system-ui,sans-serif}
+.qg{height:1em;width:1em}.tile .qg{width:60%;height:60%}#chip .qg{height:70%;width:auto}
 </style>
 
 </head>
 <body>
 <section id="home" class="scr">
   <div id="profs" hidden></div>
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1045</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1058</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -255,7 +258,7 @@ const picSvg=(p,col)=>`<svg class="pic" viewBox="0 0 100 100"><path d="${p.d}" f
 
 /* Profiles: each child has their own settings, stars and streak. The first profile ('p1') keeps the original storage keys,
    so everything saved before profiles existed becomes that profile. Others use the same keys with '@<id>' added. */
-const DEF={rep:false,case:'upper',mode:'trace',level:'normal',sound:true,voice:true,auto:true,music:'vivaldi'};
+const DEF={rep:false,case:'upper',mode:'trace',level:'normal',sound:true,voice:true,auto:true,music:'vivaldi',theme:'blue',words:''};
 const S=Object.assign({},DEF);
 let STARS={},STREAK=0,PROF={list:[{id:'p1',name:'Kind 1'}],cur:'p1'};
 try{const p=JSON.parse(localStorage.getItem('ll-profiles')||'null');if(p&&p.list&&p.list.length){PROF=p;if(!PROF.list.some(x=>x.id===PROF.cur))PROF.cur=PROF.list[0].id}}catch(e){}
@@ -265,16 +268,23 @@ function loadProf(){for(const k in S)delete S[k];Object.assign(S,DEF);STARS={};S
 loadProf();
 const save=()=>{try{localStorage.setItem(pk('ll-set'),JSON.stringify(S));localStorage.setItem(pk('ll-stars-v3'),JSON.stringify(STARS));localStorage.setItem(pk('ll-streak'),String(STREAK));localStorage.setItem('ll-profiles',JSON.stringify(PROF))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const THEMES={blue:['Blou','#5ec2ff','#8fd6ff'],pink:['Pienk','#ff78b0','#ffb0d2'],green:['Groen','#34c77b','#86e3ae'],purple:['Pers','#9a6cf0','#c5a6ff'],orange:['Oranje','#ff983a','#ffc78f'],red:['Rooi','#ff5a68','#ff9ca5'],teal:['Blougroen','#1fb5b0','#7fdcd6']};
+function applyTheme(){const t=THEMES[S.theme]||THEMES.blue;document.body.style.background='linear-gradient('+t[1]+','+t[2]+')';const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t[1])}
+applyTheme();
 const curProf=()=>PROF.list.filter(x=>x.id===PROF.cur)[0];
 const LEVEL={easy:{tol:{a:2.5,b:9},th:[.25,.45,.7]},normal:{tol:{a:1.5,b:5.5},th:[.22,.38,.55,.72,.88]},hard:{tol:{a:1,b:4.5},th:[.28,.45,.6,.75,.9]}};
 function lvl(){return LEVEL[S.level]||LEVEL.normal}
 const TCOL=['#ff4f5e','#2fc764','#2f7bff','#9b5de5','#ff8a2b','#ffb000'];
 
 const EASYL='CHILOSTUVX'.split(''),COMBOS=['aa','ee','oo','uu','ie','oe','ou','ui','ei','eu','ng','sk','sl','sp','st','sw','kl','kr','gr','dr','tr','br','bl','vl','tjie'],WORDSAF=['ma','pa','ek','ja','nee','kat','son','bal','vis','hond','boom','huis','maan','sop'];
+function abcItems(lv,cs){const ls=(lv==='e'?EASYL:LET).map((L,i)=>{const g=cs(L);return{key:'g:'+g,glyph:g,col:TCOL[i%6],say:L}});
+  return lv==='h'?ls.concat(COMBOS.concat(WORDSAF).map((w,i)=>({key:'g:'+cs(w),glyph:cs(w),col:TCOL[(i+2)%6],say:w}))):ls}
+/* The grown-up's own words (settings, per profile) come first in the letters section, exactly as typed. */
 function items(cat){
   const lv=S.level==='easy'?'e':S.level==='hard'?'h':'n',cs=t=>S.case==='upper'?t.toUpperCase():t.toLowerCase();
-  if(cat==='abc'){const ls=(lv==='e'?EASYL:LET).map((L,i)=>{const g=cs(L);return{key:'g:'+g,glyph:g,col:TCOL[i%6],say:L}});
-    return lv==='h'?ls.concat(COMBOS.concat(WORDSAF).map((w,i)=>({key:'g:'+cs(w),glyph:cs(w),col:TCOL[(i+2)%6],say:w}))):ls}
+  const own=String(S.words||'').split(/[,\n;]+/).map(w=>w.trim().replace(/\s+/g,' ')).filter(w=>w&&w.length<=14).slice(0,40);
+  const ownI=own.filter((w,i)=>own.indexOf(w)===i).map((w,i)=>({key:'w:'+w,glyph:w,col:TCOL[(i+4)%6],say:w,own:true}));
+  if(cat==='abc')return ownI.concat(abcItems(lv,cs));
   if(cat==='123'){const ns=lv==='e'?[0,1,2,3,4,5]:lv==='n'?[...Array(11).keys()]:[...Array(21).keys()].concat([25,50,100]);
     return ns.map(n=>({key:'g:'+n,glyph:String(n),col:TCOL[n%6],n:n<=10?n:undefined,say:NUMW[n]||String(n)}))}
   return PICS.filter(p=>p.lv===lv);
@@ -299,9 +309,18 @@ const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ---------- shapes & masks ---------- */
 const FONT=f=>`700 ${f}px Andika,"Chalkboard SE","Comic Sans MS","Arial Rounded MT Bold",sans-serif`;
+/* Q and q are drawn as handwriting strokes instead of the font's shape (school-style Q with a short crossing tail, q with a flick). */
+const QD={Q:'M50 12C28 12 16 30 16 48C16 68 30 82 50 82C70 82 84 68 84 48C84 30 72 12 50 12Z M58 64L84 90',q:'M70 34C64 25 57 22 50 22C35 22 26 35 26 48C26 62 36 70 50 70C58 70 65 65 70 57 M70 22V82C70 92 77 95 86 88'};
+const QP={};for(const k in QD)QP[k]=new Path2D(QD[k]);
+const glyphHtml=(it,col)=>QD[it.glyph]?`<svg class="pic qg" viewBox="0 0 100 100"><path d="${QD[it.glyph]}" fill="none" stroke="${col||it.col}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>`:`<span style="color:${col||it.col}">${esc(it.glyph)}</span>`;
 function drawShape(x,it,x0,y0,s,how,col){
   x.save();x.translate(x0,y0);x.lineCap=x.lineJoin='round';
-  if(it.glyph!=null){
+  const qp=it.glyph!=null&&QP[it.glyph];
+  if(qp){x.translate(s*.08,s*.08);x.scale(s*.84/100,s*.84/100);
+    if(how==='mask'){x.lineWidth=13;x.strokeStyle='#000';x.stroke(qp)}
+    else if(how==='guide'){x.lineWidth=16;x.strokeStyle='#e8eff9';x.stroke(qp);x.setLineDash([3,4]);x.lineWidth=1.6;x.strokeStyle='#9fb3d1';x.stroke(qp)}
+    else{x.lineWidth=12;x.strokeStyle=col||it.col;x.stroke(qp)}
+  }else if(it.glyph!=null){
     x.font=FONT(s);let m=x.measureText(it.glyph);
     if(m.actualBoundingBoxAscent===undefined){const f=s*Math.min(.8,1.3/Math.max(1,it.glyph.length));x.font=FONT(f);x.textAlign='center';x.textBaseline='middle';const gx=s/2,gy=s/2;
       if(how==='mask'){x.fillStyle='#000';x.fillText(it.glyph,gx,gy)}else if(how==='guide'){x.fillStyle='#e8eff9';x.fillText(it.glyph,gx,gy);x.setLineDash([s*.018,s*.022]);x.lineWidth=Math.max(2,s*.008);x.strokeStyle='#9fb3d1';x.strokeText(it.glyph,gx,gy)}else{x.fillStyle=col||it.col;x.fillText(it.glyph,gx,gy)}x.restore();return}
@@ -388,13 +407,13 @@ function show(id){for(const s of ['home','pick','play'])$('#'+s).hidden=s!==id;i
 $('#catpic').innerHTML=picSvg(PICS[0],'#fff').replace('stroke-width="8"','stroke-width="9"');
 document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{ac();SFX.pop();cat=b.dataset.cat;openGrid()});
 function openGrid(){list=items(cat);const g=$('#grid');$('#caseT').hidden=cat!=='abc';document.querySelectorAll('#caseT button').forEach(b=>b.classList.toggle('on',b.dataset.c===S.case));
-  g.innerHTML=list.map((it,i)=>{const st=STARS[S.level+':'+it.key]||0;return`<button class="tile" data-i="${i}" aria-label="${it.name||it.glyph}">${it.glyph!=null?`<span style="color:${it.col}${it.glyph.length>2?';font-size:.55em':it.glyph.length>1?';font-size:.8em':''}">${it.glyph}</span>`:picSvg(it)}${lpSvg(it,'lp')}<span class="st">${[...Array(lvl().th.length).keys()].map(k=>STAR(k<st)).join('')}</span></button>`}).join('');
+  g.innerHTML=list.map((it,i)=>{const st=STARS[S.level+':'+it.key]||0;return`<button class="tile" data-i="${i}" aria-label="${it.name||it.glyph}">${it.glyph!=null?(QD[it.glyph]?glyphHtml(it):`<span style="color:${it.col}${it.glyph.length>4?';font-size:.4em':it.glyph.length>2?';font-size:.55em':it.glyph.length>1?';font-size:.8em':''}">${esc(it.glyph)}</span>`):picSvg(it)}${lpSvg(it,'lp')}<span class="st">${[...Array(lvl().th.length).keys()].map(k=>STAR(k<st)).join('')}</span></button>`}).join('');
   g.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{SFX.pop();start(+t.dataset.i)});show('pick')}
 document.querySelectorAll('#caseT button').forEach(b=>b.onclick=()=>{SFX.pop();S.case=b.dataset.c;save();openGrid()});
 document.querySelector('#pick .back').onclick=()=>{SFX.pop();show('home')};
 $('#toGrid').onclick=()=>{SFX.pop();openGrid()};
 function start(i){idx=(i+list.length)%list.length;cur=list[idx];strokes=[];locked=false;$('#fb').hidden=true;clearTimeout(autoT);
-  $('#chip').innerHTML=(cur.glyph!=null?`<span style="color:${cur.col}">${cur.glyph}</span>`+lpSvg(cur,'pic'):picSvg(cur))+(cur.n?`<span class="dots">${'<i></i>'.repeat(cur.n)}</span>`:'');
+  $('#chip').innerHTML=(cur.glyph!=null?glyphHtml(cur)+lpSvg(cur,'pic'):picSvg(cur))+(cur.n?`<span class="dots">${'<i></i>'.repeat(cur.n)}</span>`:'');
   show('play');clip('items/'+clipName(cur))}
 function prompt(){}
 
@@ -454,7 +473,7 @@ function check(auto){if(locked||!strokes.length||(auto&&S.rep))return;const r=sc
   const full=st===th.length;STREAK=full?STREAK+1:0;const big=full&&STREAK%10===0;
   locked=true;const sk=S.level+':'+cur.key;if(st>(STARS[sk]||0))STARS[sk]=st;save()
   const fb=$('#fb');
-  fb.innerHTML=`<div class="card">${r.like?`<div class="like wob">${r.like.glyph!=null?`<span style="color:${r.like.col}">${r.like.glyph}</span>`:picSvg(r.like)}<span style="font:700 56px/1 Fredoka,sans-serif;color:#9fb3d1">?</span></div>`:`<div class="sc"><div class="bigst ${st?'':'wob'}">${[...Array(lvl().th.length).keys()].map(k=>STAR(k<st)).join('')}</div><div class="streak${big?' big':''}">${[...Array(10).keys()].map(k=>`<i class="${k<(big?10:STREAK%10)?'on':''}"></i>`).join('')}</div></div>`}
+  fb.innerHTML=`<div class="card">${r.like?`<div class="like wob">${r.like.glyph!=null?glyphHtml(r.like):picSvg(r.like)}<span style="font:700 56px/1 Fredoka,sans-serif;color:#9fb3d1">?</span></div>`:`<div class="sc"><div class="bigst ${st?'':'wob'}">${[...Array(lvl().th.length).keys()].map(k=>STAR(k<st)).join('')}</div><div class="streak${big?' big':''}">${[...Array(10).keys()].map(k=>`<i class="${k<(big?10:STREAK%10)?'on':''}"></i>`).join('')}</div></div>`}
     <div class="row"><button class="btn re ${st?'':'pulse'}" aria-label="Probeer weer"><svg viewBox="0 0 24 24" fill="none" stroke="#17324d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>${st?`<button class="btn go pulse" aria-label="Volgende"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>`:''}</div></div>`;
   fb.className=S.rep?'rp':'';fb.hidden=false;
   if(r.at){const h=paper.clientHeight;for(const g of r.at){const x=(g.x0+g.x1)/2*h,y=(g.r+.82)/3*h+h/3*.09;gX.fillStyle=g.s>=th[Math.floor(th.length/2)]?'#2fc764':g.s>=th[0]?'#ffb000':'#ff4f5e';gX.beginPath();gX.arc(x,y,Math.max(5,h*.012),0,6.283);gX.fill()}}
@@ -488,9 +507,11 @@ function profHtml(){const one=PROF.list.length<2,cp=curProf();
   return `<div class="opt"><b>Profiel</b><div class="seg wrap">${PROF.list.map(x=>`<button data-pp="${x.id}" class="${x.id===PROF.cur?'on':''}">${esc(x.name)}</button>`).join('')}</div></div>`+
   `<div class="opt"><b>Naam</b><input class="pn" id="pname" maxlength="16" autocomplete="off" autocorrect="off" value="${esc(cp.name)}"></div>`+
   `<div class="pb"><button id="padd">+ Nuwe profiel</button>${one?'':`<button id="pdel">Verwyder ${esc(cp.name)}</button>`}</div>`+
-  `<p style="margin:0 0 4px">Elke profiel het sy eie instellings, sterre en reeks. Die instellings hieronder is vir <b>${esc(cp.name)}</b>.</p>`}
+  `<div class="opt"><b>Kleur</b><div class="seg wrap sw">${Object.keys(THEMES).map(k=>`<button data-k="theme" data-v="${k}" class="${S.theme===k?'on':''}" aria-label="${THEMES[k][0]}" style="background:linear-gradient(${THEMES[k][1]},${THEMES[k][2]})"></button>`).join('')}</div></div>`+
+  `<div class="opt"><b>Eie woorde</b><textarea class="pn" id="pwords" rows="2" placeholder="bv. Mia, Ouma, hond" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${esc(S.words||'')}</textarea></div>`+
+  `<p style="margin:0 0 4px">Eie woorde (met kommas tussen) verskyn eerste by die letters, presies soos getik. Elke profiel het sy eie instellings, sterre en reeks. Die instellings hieronder is vir <b>${esc(cp.name)}</b>.</p>`}
 function renderProfs(){const h=$('#profs');h.hidden=PROF.list.length<2;h.innerHTML=PROF.list.map(x=>`<button data-p="${x.id}" class="${x.id===PROF.cur?'on':''}">${esc(x.name)}</button>`).join('')}
-function switchProf(id){if(id===PROF.cur)return;save();PROF.cur=id;loadProf();save();pickStreak();renderProfs()}
+function switchProf(id){if(id===PROF.cur)return;save();PROF.cur=id;loadProf();save();pickStreak();renderProfs();applyTheme()}
 $('#profs').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-p]');if(b)switchProf(b.dataset.p)});
 renderProfs();
 function openPar(){$('#opts').innerHTML=profHtml()+OPTS.map(([k,l,vs])=>`<div class="opt"><b>${l}</b><div class="seg">${vs.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`).join('')+
@@ -498,11 +519,12 @@ function openPar(){$('#opts').innerHTML=profHtml()+OPTS.map(([k,l,vs])=>`<div cl
   $('#opts').querySelectorAll('button[data-pp]').forEach(b=>b.onclick=()=>{switchProf(b.dataset.pp);openPar()});
   $('#pname').oninput=e=>{const v=e.target.value.trim();curProf().name=v||'Kind';save();renderProfs();$('#opts').querySelectorAll('button[data-pp]').forEach(b=>{if(b.dataset.pp===PROF.cur)b.textContent=curProf().name})};
   $('#pname').onchange=()=>openPar();
-  $('#padd').onclick=()=>{let n=PROF.list.length+1;while(PROF.list.some(x=>x.name==='Kind '+n))n++;const id='p'+Date.now().toString(36);PROF.list.push({id,name:'Kind '+n});save();PROF.cur=id;loadProf();save();pickStreak();renderProfs();openPar();setTimeout(()=>{const i=$('#pname');if(i){i.focus();i.select()}},50)};
+  $('#pwords').oninput=e=>{S.words=e.target.value;save()};
+  $('#padd').onclick=()=>{let n=PROF.list.length+1;while(PROF.list.some(x=>x.name==='Kind '+n))n++;const id='p'+Date.now().toString(36);PROF.list.push({id,name:'Kind '+n});save();const used=PROF.list.filter(x=>x.id!==id).map(x=>{try{return (JSON.parse(localStorage.getItem(pk('ll-set',x.id))||'{}').theme)||'blue'}catch(e){return 'blue'}});PROF.cur=id;loadProf();S.theme=Object.keys(THEMES).filter(k=>used.indexOf(k)<0)[0]||'blue';save();applyTheme();pickStreak();renderProfs();openPar();setTimeout(()=>{const i=$('#pname');if(i){i.focus();i.select()}},50)};
   const del=$('#pdel');if(del)del.onclick=()=>{if(!del.dataset.c){del.dataset.c=1;del.textContent='Tik weer om '+curProf().name+' te verwyder';return}
     const id=PROF.cur;try{['ll-set','ll-stars-v3','ll-streak'].forEach(k=>localStorage.removeItem(pk(k,id)))}catch(e){}
-    PROF.list=PROF.list.filter(x=>x.id!==id);PROF.cur=PROF.list[0].id;loadProf();save();pickStreak();renderProfs();openPar()};
-  $('#opts').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;S[k]=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;save();if(k==='music')pickStreak();openPar()});
+    PROF.list=PROF.list.filter(x=>x.id!==id);PROF.cur=PROF.list[0].id;loadProf();save();pickStreak();renderProfs();applyTheme();openPar()};
+  $('#opts').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;S[k]=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;save();if(k==='music')pickStreak();if(k==='theme')applyTheme();openPar()});
   $('#reset').textContent='Vee alle sterre uit';$('#par').hidden=false}
 $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){STARS={};save();b.textContent='Sterre uitgevee';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Tik weer om al die sterre uit te vee'}};
 const closePar=()=>{$('#par').hidden=true;$('#reset').removeAttribute('data-c')};$('#pdone').onclick=closePar;$('#pdone2').onclick=closePar;
@@ -521,7 +543,7 @@ if('serviceWorker' in navigator){
 }
 /* Self-update: the home-screen app on old iPads can keep running an old copy. On every open and every return to the app,
    compare this build with version.txt on the server; if they differ, drop the stored copy and load the new one. */
-(function(){var V='1912-1045',busy=false;
+(function(){var V='1912-1058',busy=false;
 function chk(){if(busy||!navigator.onLine&&navigator.onLine!==undefined)return;busy=true;
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').replace(/\s/g,'');busy=false;
     if(!t||t===V)return;var g='';try{g=sessionStorage.getItem('ll-upd')||''}catch(e){}if(g===t)return;try{sessionStorage.setItem('ll-upd',t)}catch(e){}
