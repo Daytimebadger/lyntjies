@@ -39,14 +39,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .btn:active,.tile:active,.cat:active{transform:translateY(3px) scale(.97)}
 .btn{padding:0;text-align:center}.btn svg{display:block;margin:auto;width:58%;height:58%}
 /* home */
-#home{align-items:center;justify-content:center}
+#home{align-items:center;justify-content:center;padding-top:70px;padding-top:calc(66px + env(safe-area-inset-top,0px))}
 #home h1{font:700 72px/1 Fredoka,sans-serif;font:700 clamp(40px,8vw,72px)/1 Fredoka,sans-serif;color:#fff;margin:0;letter-spacing:-.02em;text-shadow:0 4px 0 rgba(23,50,77,.2)}
 #home h1 span:nth-child(5n+1){color:var(--yel)}#home h1 span:nth-child(5n+3){color:#ffe3e6}
 .cats{display:grid;grid-template-columns:repeat(3,1fr);grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:28px;gap:28px;gap:clamp(14px,3vw,28px);width:100%;max-width:900px;margin-top:40px;margin-top:40px;margin-top:clamp(16px,4vh,40px)}
 .cat{aspect-ratio:1.15;border-radius:32px;display:grid;place-items:center;box-shadow:0 8px 0 rgba(23,50,77,.2);color:#fff;font:700 96px/1 Andika,sans-serif;font:700 clamp(56px,10vw,96px)/1 Andika,sans-serif;max-height:30vh;width:100%}
 .cat svg{height:62%;width:auto}
 .cat.a{background:var(--red)}.cat.n{background:var(--grn)}.cat.p{background:var(--org)}
-@media(max-width:600px){.cat{aspect-ratio:auto;height:22vh}}
+@media(max-width:600px){.cat{aspect-ratio:auto;height:22vh;max-height:200px}}
 #gear{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.35);display:grid;place-items:center}
 #gear svg{width:24px;height:24px}
 #gear .ring{position:absolute;top:-4px;right:-4px;bottom:-4px;left:-4px;border-radius:50%;background:conic-gradient(#fff calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 22px,#000 23px);mask:radial-gradient(circle,transparent 22px,#000 23px)}
@@ -152,7 +152,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <body>
 <section id="home" class="scr">
   <div id="profs" hidden></div>
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-2010</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-2012</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -290,7 +290,7 @@ loadProf();
 const save=()=>{try{localStorage.setItem(pk('ll-set'),JSON.stringify(S));localStorage.setItem(pk('ll-stars-v3'),JSON.stringify(STARS));localStorage.setItem(pk('ll-streak'),String(STREAK));localStorage.setItem('ll-profiles',JSON.stringify(PROF))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const THEMES={blue:['Blou','#5ec2ff','#8fd6ff'],pink:['Pienk','#ff78b0','#ffb0d2'],green:['Groen','#34c77b','#86e3ae'],purple:['Pers','#9a6cf0','#c5a6ff'],orange:['Oranje','#ff983a','#ffc78f'],red:['Rooi','#ff5a68','#ff9ca5'],teal:['Blougroen','#1fb5b0','#7fdcd6']};
-function applyTheme(){const t=THEMES[S.theme]||THEMES.blue;document.body.style.background='linear-gradient('+t[1]+','+t[2]+')';const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t[1])}
+function applyTheme(){const t=THEMES[S.theme]||THEMES.blue;document.body.style.background='linear-gradient('+t[1]+','+t[2]+')';document.documentElement.style.background=t[2];const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t[1])}
 applyTheme();
 const curProf=()=>PROF.list.filter(x=>x.id===PROF.cur)[0];
 const LEVEL={easy:{tol:{a:2.5,b:9},th:[.25,.45,.7]},normal:{tol:{a:1.5,b:5.5},th:[.22,.38,.55,.72,.88]},hard:{tol:{a:1,b:4.5},th:[.28,.45,.6,.75,.9]}};
@@ -570,7 +570,7 @@ if('serviceWorker' in navigator){
 }
 /* Self-update: the home-screen app on old iPads can keep running an old copy. On every open and every return to the app,
    compare this build with version.txt on the server; if they differ, drop the stored copy and load the new one. */
-(function(){var V='1912-2010',busy=false;
+(function(){var V='1912-2012',busy=false;
 function chk(){if(busy||!navigator.onLine&&navigator.onLine!==undefined)return;busy=true;
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').replace(/\s/g,'');busy=false;
     if(!t||t===V)return;var g='';try{g=sessionStorage.getItem('ll-upd')||''}catch(e){}if(g===t)return;try{sessionStorage.setItem('ll-upd',t)}catch(e){}
