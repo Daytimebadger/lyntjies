@@ -316,8 +316,8 @@ let AC;
 function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}return AC}
 /* iOS: sound only starts after a real tap, and after the app was in the background the audio is 'interrupted' until resumed.
    Every tap (touchend/click) resumes it and plays a silent blip, which is what unlocks Web Audio on iPhone and iPad.
-   On iOS 17+ the 'playback' session also lets the music play when the iPhone's silent switch is on. */
-try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+   The 'ambient' session keeps all sound off while the iPhone's silent switch is on. */
+try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
 function unlockAudio(){const a=ac();if(!a)return;try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}}
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,unlockAudio,true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC)ac()});
