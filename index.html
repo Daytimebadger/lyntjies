@@ -125,13 +125,34 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #par .seg.sw button{width:38px;height:38px;margin:3px;border-radius:50%;padding:0;border:3px solid #fff}#par .seg.sw button.on{border-color:#17324d;background-clip:padding-box}
 #par textarea.pn{max-width:260px;resize:vertical;font:600 15px system-ui,sans-serif}
 .qg{height:1em;width:1em}.tile .qg{width:60%;height:60%}#chip .qg{height:70%;width:auto}
+/* Phone on its side: buttons move into slim columns left and right so the drawing area gets the full height. */
+@media (orientation:landscape) and (max-height:500px){
+#play{flex-direction:row;align-items:stretch;gap:0}
+#play>*+*{margin-left:10px}
+#play .top{flex-direction:column;width:50px;gap:0}
+#play .top>*+*{margin-left:0;margin-top:8px}
+#play .top .btn{width:46px;height:46px;margin-left:2px;margin-right:2px}
+#chip{flex:1;width:50px;height:auto;flex-direction:column;font-size:26px;border-radius:25px;padding:6px 0;gap:0}
+#chip>*+*{margin-left:0!important;margin-top:6px}
+#chip svg.pic,#chip .qg{height:auto;width:68%}
+#chip .dots{max-width:80%;justify-content:center;gap:0}#chip .dots i{width:7px;height:7px;margin:1px}
+#play>.tools{flex-direction:column;width:92px;justify-content:center;gap:0}
+#play>.tools>*+*{margin-left:0;margin-top:8px}
+#play #crays{flex-direction:row;flex-wrap:wrap;justify-content:center;width:92px;gap:0}
+#play #crays>*{margin:4px!important}
+#play .cray{width:36px;height:36px}
+#play .cray.on{transform:scale(1.15)}
+#play .tools .sp{display:none}
+#play #clr{width:46px;height:46px}
+#play #ok{width:64px;height:64px}
+}
 </style>
 
 </head>
 <body>
 <section id="home" class="scr">
   <div id="profs" hidden></div>
-  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1120</small>
+  <small id="ver" style="position:fixed;left:12px;bottom:6px;color:rgba(255,255,255,.7);font-size:11px">1912-1122</small>
   <h1 aria-label="Lyntjies"><span>L</span><span>y</span><span>n</span><span>t</span><span>j</span><span>i</span><span>e</span><span>s</span></h1>
   <div class="cats">
     <button class="cat a" data-cat="abc" aria-label="Letters">Aa</button>
@@ -542,7 +563,7 @@ if('serviceWorker' in navigator){
 }
 /* Self-update: the home-screen app on old iPads can keep running an old copy. On every open and every return to the app,
    compare this build with version.txt on the server; if they differ, drop the stored copy and load the new one. */
-(function(){var V='1912-1120',busy=false;
+(function(){var V='1912-1122',busy=false;
 function chk(){if(busy||!navigator.onLine&&navigator.onLine!==undefined)return;busy=true;
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').replace(/\s/g,'');busy=false;
     if(!t||t===V)return;var g='';try{g=sessionStorage.getItem('ll-upd')||''}catch(e){}if(g===t)return;try{sessionStorage.setItem('ll-upd',t)}catch(e){}
